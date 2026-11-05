@@ -1,33 +1,36 @@
 using MogulManager.Services;
-using static MogulManager.Services.ConfigurationService;
-using static MogulManager.Services.FileService;
 
 namespace MogulManager
 {
     public partial class MainForm : Form
     {
+        private bool _allowShow = false;
         public ServiceHandler _serviceHandler;
 
-        public MainForm(ServiceHandler _serviceHandler)
+        public MainForm(ServiceHandler serviceHandler)
         {
+            _serviceHandler = serviceHandler;
+
             InitializeComponent();
         }
 
-        private async void Startup()
-        {
 
-            //Check config for Game directory
-            string gameDirectory = await GetConfigurationByName("GameDirectory") as string ?? throw new Exception("Conversion of a Config Item failed or the object was of an unexpected type");
-            if (!string.IsNullOrEmpty(gameDirectory) && Directory.Exists(gameDirectory))
+
+        protected override void SetVisibleCore(bool value)
+        {
+            if (!_allowShow)
             {
-                // Game directory is valid, proceed with loading mods
-                serviceHandler.Mods = await LoadMods(gameDirectory);
+                base.SetVisibleCore(false);
+                return;
             }
-            else
-            {
-                // Game directory is invalid or not set, prompt user to select it
-                PromptForGameDirectory();
-            }
+
+            base.SetVisibleCore(value);
+        }
+
+        public void ShowWhenReady()
+        {
+            _allowShow = true;
+            Show();
         }
 
         private void MainForm_Load(object sender, EventArgs e)

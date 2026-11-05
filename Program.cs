@@ -1,3 +1,4 @@
+using MogulManager.Forms;
 using MogulManager.Services;
 
 namespace MogulManager
@@ -19,7 +20,7 @@ namespace MogulManager
             ServiceHandler _serviceHandler = new ServiceHandler();
 
             ApplicationConfiguration.Initialize();
-            Application.Run(new MainForm(_serviceHandler));
+            Application.Run(new SplashScreen(_serviceHandler));
         }
 
         private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)

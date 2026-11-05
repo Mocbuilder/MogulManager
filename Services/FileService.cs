@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MogulManager.Models;
 
 namespace MogulManager.Services
 {
@@ -31,21 +32,9 @@ namespace MogulManager.Services
             return (false, string.Empty);
         }
 
-        public static void LoadMods(string gameDirectory)
+        public static async Task/*<List<Mod>>*/ LoadMods(string gameDirectory)
         {
-            string modsDirectory = Path.Combine(gameDirectory, "Mods");
-            if (!Directory.Exists(modsDirectory))
-            {
-                Directory.CreateDirectory(modsDirectory);
-            }
-            // Load mods from the Mods directory
-            var modFiles = Directory.GetFiles(modsDirectory, "*.mod", SearchOption.AllDirectories);
-            foreach (var modFile in modFiles)
-            {
-                // Process each mod file (e.g., read metadata, load into application, etc.)
-                // This is a placeholder for actual mod loading logic.
-                Console.WriteLine($"Found mod: {modFile}");
-            }
+            //Load Mods using the configuration json files or toplevel .dlls
         }
     }
 }

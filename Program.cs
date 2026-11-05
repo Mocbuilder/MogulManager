@@ -1,3 +1,5 @@
+using MogulManager.Services;
+
 namespace MogulManager
 {
     internal static class Program
@@ -8,10 +10,38 @@ namespace MogulManager
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+
+            Application.ThreadException += new ThreadExceptionEventHandler(Application_ThreadException);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
+
+            ServiceHandler _serviceHandler = new ServiceHandler();
+
             ApplicationConfiguration.Initialize();
-            Application.Run(new MainForm());
+            Application.Run(new MainForm(_serviceHandler));
+        }
+
+        private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)
+        {
+            LogAndShowException(e.Exception, "UI Thread Error");
+        }
+
+        private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+        {
+            if (e.ExceptionObject is Exception ex)
+            {
+                LogAndShowException(ex, "Background Thread Error");
+            }
+        }
+
+        private static void LogAndShowException(Exception ex, string title)
+        {
+            MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("----ERROR----");
+            Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.StackTrace);
         }
     }
 }

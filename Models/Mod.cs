@@ -31,7 +31,7 @@ namespace MogulManager.Models
         {
             // Load the mod information from a JSON file. Example File is under Examples/ExampleMod/mod.json
             string jsonContent = await File.ReadAllTextAsync(jsonFilePath);
-            return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent) ?? throw new Exception("Deserialization of Mod from JSON failed.");
+            return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent) ?? throw new Exception($"Deserialization of Mod Information from JSON failed. JSON-File: {jsonFilePath}");
         }
 
         public static async Task<Mod> LoadDefaultInfo(string modDirectory)

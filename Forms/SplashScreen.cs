@@ -21,6 +21,8 @@ namespace MogulManager.Forms
         {
             _serviceHandler = serviceHandler;
             InitializeComponent();
+
+            Startup();
         }
 
         private async void Startup()

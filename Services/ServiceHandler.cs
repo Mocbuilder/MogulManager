@@ -9,7 +9,7 @@ namespace MogulManager.Services
 {
     public class ServiceHandler
     {
-        public List<Mod> Mods { get; set; }
+        public List<Mod> Mods { get; set; } = new List<Mod>();
 
         public ServiceHandler() { }
     }

@@ -26,5 +26,27 @@ namespace MogulManager.Models
             Dependencies = dependencies;
             Conflicts = conflicts;
         }
+
+        public static async Task<Mod> LoadFromJson(string jsonFilePath)
+        {
+            // Load the mod information from a JSON file. Example File is under Examples/ExampleMod/mod.json
+            string jsonContent = await File.ReadAllTextAsync(jsonFilePath);
+            return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent) ?? throw new Exception("Deserialization of Mod from JSON failed.");
+        }
+
+        public static async Task<Mod> LoadDefaultInfo(string modDirectory)
+        {
+            //Read the bare minimun information from the mod directory, for when there is no json file available.
+            return new Mod
+            (
+                Path.GetFileName(modDirectory),
+                "Unknown",
+                "Unknown",
+                "No description available.",
+                await Task.Run(() => Directory.GetFiles(modDirectory).ToList()),
+                new List<string>(),
+                new List<string>()
+            );
+        }
     }
 }

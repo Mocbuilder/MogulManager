@@ -1,0 +1,16 @@
+{
+  "Name": "Example Mod",
+  "Version": "1.0.0",
+  "Author": "Mocbuilder",
+  "Description": "This is an example mod.",
+  "Files": [
+    "exampleMod.dll",
+    "exampleOtherFile.dll"
+  ],
+  "Dependencies": [
+    "Exact Name of another mod (must match the other mods 'Name' field')"
+  ],
+  "Conflicts": [
+    "Exact Name of another mod (must match the other mods 'Name' field')"
+  ]
+}

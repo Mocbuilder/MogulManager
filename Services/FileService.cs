@@ -32,9 +32,29 @@ namespace MogulManager.Services
             return (false, string.Empty);
         }
 
-        public static async Task/*<List<Mod>>*/ LoadMods(string gameDirectory)
+        public static async Task<List<Mod>> LoadMods(string gameDirectory)
         {
-            //Load Mods using the configuration json files or toplevel .dlls
+            string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
+            string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
+            List<Mod> mods = new List<Mod>();
+
+            // Get all mods from subdirectories of the plugins directory (therefore including ~/plugins/MogulManager/)
+            foreach (string modDirectory in modDirectories)
+            {
+                // Load mod information from json file or get default info
+                string modJsonPath = Path.Combine(modDirectory, "mod.json");
+
+                if (File.Exists(modJsonPath))
+                {
+                    mods.Add(await Mod.LoadFromJson(modJsonPath));
+                }
+                else
+                {
+                    mods.Add(await Mod.LoadDefaultInfo(modDirectory));
+                }
+            }
+
+            return mods;
         }
     }
 }

@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using MogulManager.Forms;
+using MogulManager.Forms.Popups;
 using MogulManager.Services;
 using static MogulManager.Services.ConfigurationService;
 using static MogulManager.Services.FileService;
@@ -21,25 +22,33 @@ namespace MogulManager.Forms
         {
             _serviceHandler = serviceHandler;
             InitializeComponent();
-
-            Startup();
         }
 
         private async void Startup()
         {
+            await Task.Delay(2000);
 
-            //Check config for Game directory
+            // Check config for Game directory
             string gameDirectory = await GetConfigurationByName("GameDirectory") as string ?? throw new Exception("Conversion of a Config Item failed or the object was of an unexpected type");
-            if (!string.IsNullOrEmpty(gameDirectory) && Directory.Exists(gameDirectory))
-            {
-                // Game directory is valid, proceed with loading mods
-                _serviceHandler.Mods = await LoadMods(gameDirectory);
-            }
-            else
+            if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory)) // Fixed your directory validation bug (added !)
             {
                 // Game directory is invalid or not set, prompt user to select it
-                //PromptForGameDirectory();
+                DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Game Directory");
+                if (directorySelectionForm.ShowDialog() == DialogResult.Cancel)
+                {
+                    // User cancelled, exit the application or handle accordingly
+                    Application.Exit();
+                    return;
+                }
             }
+
+            // Game directory is valid, proceed with loading mods
+            _serviceHandler.Mods = await LoadMods(gameDirectory);
+        }
+
+        private void SplashScreen_Shown(object sender, EventArgs e)
+        {
+            Startup();
         }
     }
 }

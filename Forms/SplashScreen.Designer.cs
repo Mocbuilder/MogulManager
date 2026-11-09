@@ -47,6 +47,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "SplashScreen";
             TopMost = true;
+            Shown += SplashScreen_Shown;
             ResumeLayout(false);
         }
 

@@ -33,7 +33,7 @@ namespace MogulManager.Forms
             if (!string.IsNullOrEmpty(gameDirectory) && Directory.Exists(gameDirectory))
             {
                 // Game directory is valid, proceed with loading mods
-                //_serviceHandler.Mods = await LoadMods(gameDirectory);
+                _serviceHandler.Mods = await LoadMods(gameDirectory);
             }
             else
             {

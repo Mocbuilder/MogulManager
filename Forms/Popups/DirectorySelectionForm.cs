@@ -44,8 +44,8 @@ namespace MogulManager.Forms.Popups
 
         private bool ValidateSelectedPath()
         {
-            if (!Path.Exists(SelectedDirectory) || !File.Exists(Path.Combine(SelectedDirectory, TargetFile))) return true;
-            else return false;
+            if (!Path.Exists(SelectedDirectory) || !File.Exists(Path.Combine(SelectedDirectory, TargetFile))) return false;
+            else return true;
         }
 
         private void button_select_Click(object sender, EventArgs e)
@@ -56,6 +56,8 @@ namespace MogulManager.Forms.Popups
             }
 
             _serviceHandler.GameDirectory = SelectedDirectory;
+            this.DialogResult = DialogResult.OK;
+            this.Close();
         }
 
         private void button_folder_Click(object sender, EventArgs e)

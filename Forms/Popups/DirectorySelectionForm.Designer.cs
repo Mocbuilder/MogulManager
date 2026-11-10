@@ -112,7 +112,7 @@
             button_select.TabIndex = 1;
             button_select.TextColor = Color.White;
             button_select.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            button_select.Load += button_select_Load;
+            button_select.Click += button_select_Click;
             // 
             // button_cancel
             // 
@@ -132,7 +132,7 @@
             button_cancel.TabIndex = 0;
             button_cancel.TextColor = Color.White;
             button_cancel.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            button_cancel.Load += button_cancel_Load;
+            button_cancel.Click += button_cancel_Click;
             // 
             // panel_content
             // 
@@ -161,7 +161,7 @@
             button_folder.TabIndex = 1;
             button_folder.TextColor = Color.White;
             button_folder.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            button_folder.Load += button_folder_Load;
+            button_folder.Click += button_folder_Click;
             // 
             // textBox1
             // 
@@ -192,7 +192,6 @@
             SizeGripStyle = SizeGripStyle.Hide;
             Text = "DirectorySelectionForm";
             TopMost = true;
-            Load += DirectorySelectionForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);
             panel_header.ResumeLayout(false);
             panel_header.PerformLayout();

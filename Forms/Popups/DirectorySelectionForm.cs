@@ -21,6 +21,8 @@ namespace MogulManager.Forms.Popups
 
         public DirectorySelectionForm(ServiceHandler serviceHandler, string title, string filter, string targetFile)
         {
+            InitializeComponent();
+
             _serviceHandler = serviceHandler;
             Title = title;
             Filter = filter;
@@ -38,10 +40,6 @@ namespace MogulManager.Forms.Popups
             {
                 SelectedDirectory = result.Item2;
             }
-
-            InitializeComponent();
-            Filter = filter;
-            TargetFile = targetFile;
         }
 
         private bool ValidateSelectedPath()
@@ -50,17 +48,17 @@ namespace MogulManager.Forms.Popups
             else return false;
         }
 
-        private void DirectorySelectionForm_Load(object sender, EventArgs e)
+        private void button_select_Click(object sender, EventArgs e)
         {
+            if (!ValidateSelectedPath())
+            {
+                throw new Exception("Selected Path was not valid");
+            }
 
+            _serviceHandler.GameDirectory = SelectedDirectory;
         }
 
-        private void button_cancel_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button_folder_Load(object sender, EventArgs e)
+        private void button_folder_Click(object sender, EventArgs e)
         {
             openFileDialog1.Filter = Filter;
             openFileDialog1.FileName = TargetFile;
@@ -71,17 +69,14 @@ namespace MogulManager.Forms.Popups
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 SelectedDirectory = Path.GetDirectoryName(openFileDialog1.FileName) ?? string.Empty;
+                textBox1.Text = SelectedDirectory;
             }
         }
 
-        private void button_select_Load(object sender, EventArgs e)
+        private void button_cancel_Click(object sender, EventArgs e)
         {
-            if (!ValidateSelectedPath())
-            {
-                throw new Exception("Selected Path was not valid");
-            }
-
-            _serviceHandler.GameDirectory = SelectedDirectory;
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
         }
     }
 }

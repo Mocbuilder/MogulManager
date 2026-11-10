@@ -73,9 +73,9 @@ namespace MogulManager.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap mogulmanager_logo1 {
+        internal static System.Drawing.Bitmap folder_white {
             get {
-                object obj = ResourceManager.GetObject("mogulmanager_logo1", resourceCulture);
+                object obj = ResourceManager.GetObject("folder_white", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

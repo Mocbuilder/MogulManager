@@ -33,14 +33,16 @@ namespace MogulManager.Forms
             if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory)) // Fixed your directory validation bug (added !)
             {
                 // Game directory is invalid or not set, prompt user to select it
-                DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Game Directory");
-                if (directorySelectionForm.ShowDialog() == DialogResult.Cancel)
+                DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Select the Game Directory", "MineMogul executable (MineMogul.exe)|MineMogul.exe", "MineMogul.exe");
+                if (directorySelectionForm.ShowDialog() != DialogResult.OK)
                 {
                     // User cancelled, exit the application or handle accordingly
                     Application.Exit();
                     return;
                 }
+                gameDirectory = directorySelectionForm.SelectedDirectory;
             }
+            _serviceHandler.GameDirectory = gameDirectory;
 
             // Game directory is valid, proceed with loading mods
             _serviceHandler.Mods = await LoadMods(gameDirectory);

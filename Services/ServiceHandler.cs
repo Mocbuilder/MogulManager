@@ -10,6 +10,7 @@ namespace MogulManager.Services
     public class ServiceHandler
     {
         public List<Mod> Mods { get; set; } = new List<Mod>();
+        public string GameDirectory { get; set; } = string.Empty;
 
         public ServiceHandler() { }
     }

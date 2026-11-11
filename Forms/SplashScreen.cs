@@ -49,7 +49,7 @@ namespace MogulManager.Forms
 
             MainForm mainForm = new MainForm(_serviceHandler);
             mainForm.Show();
-            this.Close();
+            this.Hide();
         }
 
         private void SplashScreen_Shown(object sender, EventArgs e)

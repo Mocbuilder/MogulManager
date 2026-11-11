@@ -33,14 +33,14 @@ namespace MogulManager.Services
             return (false, string.Empty);
         }
 
-        public static async Task ValidateGameDirectory(string gameDirectory)
+        public static void alidateGameDirectory(string gameDirectory)
         {
             string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
 
             if (!Path.Exists(gameDirectory) || !File.Exists(Path.Combine(gameDirectory, "MineMogul.exe"))) throw new Exception("Selected Game Directory doesnt exist or doesnt contain the MineMogul.exe");
 
-            if (!Path.Exists(pluginsDirectory)) throw new Exception("BepInEx is not installed.");
+            if (!Path.Exists(pluginsDirectory)) throw new Exception("BepInEx is not installed."); //Later ask if user wants to install it (base BepInEx ? or rather prepackaged from nexusmods ?)
         }
 
         public static async Task<List<Mod>> LoadMods(string gameDirectory)

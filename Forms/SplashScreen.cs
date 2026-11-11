@@ -46,6 +46,10 @@ namespace MogulManager.Forms
 
             // Game directory is valid, proceed with loading mods
             _serviceHandler.Mods = await LoadMods(gameDirectory);
+
+            MainForm mainForm = new MainForm(_serviceHandler);
+            mainForm.Show();
+            this.Close();
         }
 
         private void SplashScreen_Shown(object sender, EventArgs e)

@@ -36,7 +36,7 @@
             button_cancel = new MogulManager.Forms.Controls.IconButton();
             panel_content = new Panel();
             button_folder = new MogulManager.Forms.Controls.IconButton();
-            textBox1 = new TextBox();
+            textBox_selectedDirectory = new TextBox();
             openFileDialog1 = new OpenFileDialog();
             tableLayoutPanel_main.SuspendLayout();
             panel_header.SuspendLayout();
@@ -137,7 +137,7 @@
             // panel_content
             // 
             panel_content.Controls.Add(button_folder);
-            panel_content.Controls.Add(textBox1);
+            panel_content.Controls.Add(textBox_selectedDirectory);
             panel_content.Dock = DockStyle.Fill;
             panel_content.Location = new Point(3, 51);
             panel_content.Name = "panel_content";
@@ -163,14 +163,14 @@
             button_folder.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             button_folder.Click += button_folder_Click;
             // 
-            // textBox1
+            // textBox_selectedDirectory
             // 
-            textBox1.BackColor = SystemColors.GrayText;
-            textBox1.BorderStyle = BorderStyle.FixedSingle;
-            textBox1.Location = new Point(9, 22);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(405, 23);
-            textBox1.TabIndex = 0;
+            textBox_selectedDirectory.BackColor = Color.FromArgb(48, 48, 48);
+            textBox_selectedDirectory.BorderStyle = BorderStyle.FixedSingle;
+            textBox_selectedDirectory.Location = new Point(9, 22);
+            textBox_selectedDirectory.Name = "textBox_selectedDirectory";
+            textBox_selectedDirectory.Size = new Size(405, 23);
+            textBox_selectedDirectory.TabIndex = 0;
             // 
             // openFileDialog1
             // 
@@ -211,7 +211,7 @@
         private Controls.IconButton button_cancel;
         private Controls.IconButton button_select;
         private Controls.IconButton button_folder;
-        private TextBox textBox1;
+        private TextBox textBox_selectedDirectory;
         private OpenFileDialog openFileDialog1;
     }
 }

@@ -32,14 +32,16 @@ namespace MogulManager.Forms.Popups
 
             var result = FileService.SearchForGameDirectory();
 
-            if (!result.Item1)
+            if (!result.success)
             {
                 SelectedDirectory = string.Empty;
             }
             else
             {
-                SelectedDirectory = result.Item2;
+                SelectedDirectory = result.path;
             }
+
+            textBox_selectedDirectory.Text = SelectedDirectory;
         }
 
         private bool ValidateSelectedPath()
@@ -71,7 +73,7 @@ namespace MogulManager.Forms.Popups
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 SelectedDirectory = Path.GetDirectoryName(openFileDialog1.FileName) ?? string.Empty;
-                textBox1.Text = SelectedDirectory;
+                textBox_selectedDirectory.Text = SelectedDirectory;
             }
         }
 

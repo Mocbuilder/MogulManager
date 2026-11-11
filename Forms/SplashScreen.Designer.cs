@@ -34,7 +34,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = SystemColors.ControlDarkDark;
+            BackColor = Color.FromArgb(32, 32, 32);
             BackgroundImage = Properties.Resources.mogulmanager_logo;
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(395, 231);

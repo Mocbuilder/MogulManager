@@ -9,7 +9,7 @@ namespace MogulManager.Services
 {
     public class FileService
     {
-        public static (bool, string) SearchForGameDirectory()
+        public static (bool success, string path) SearchForGameDirectory()
         {
             string fileName = "MineMogul.exe";
 
@@ -21,6 +21,7 @@ namespace MogulManager.Services
                 @"C:\Program Files\MineMogul"
             };
 
+            // Search each location for the directory and .exe
             foreach (string location in potentialLocations)
             {
                 if (Directory.Exists(location) && File.Exists(Path.Combine(location, fileName)))
@@ -30,6 +31,16 @@ namespace MogulManager.Services
             }
 
             return (false, string.Empty);
+        }
+
+        public static async Task ValidateGameDirectory(string gameDirectory)
+        {
+            string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
+            string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
+
+            if (!Path.Exists(gameDirectory) || !File.Exists(Path.Combine(gameDirectory, "MineMogul.exe"))) throw new Exception("Selected Game Directory doesnt exist or doesnt contain the MineMogul.exe");
+
+            if (!Path.Exists(pluginsDirectory)) throw new Exception("BepInEx is not installed.");
         }
 
         public static async Task<List<Mod>> LoadMods(string gameDirectory)

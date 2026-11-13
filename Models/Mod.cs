@@ -12,16 +12,18 @@ namespace MogulManager.Models
         public string Version { get; set; }
         public string Author { get; set; }
         public string Description { get; set; }
+        public bool IsEnabled { get; set; } = true;
         public List<string> Files { get; set; }
         public List<string> Dependencies { get; set; }
         public List<string> Conflicts { get; set; }
 
-        public Mod(string name, string version, string author, string description, List<string> files, List<string> dependencies, List<string> conflicts)
+        public Mod(string name, string version, string author, string description, bool isEnabled, List<string> files, List<string> dependencies, List<string> conflicts)
         {
             Name = name;
             Version = version;
             Author = author;
             Description = description;
+            IsEnabled = isEnabled;
             Files = files;
             Dependencies = dependencies;
             Conflicts = conflicts;
@@ -43,6 +45,7 @@ namespace MogulManager.Models
                 "Unknown",
                 "Unknown",
                 "No description available.",
+                true,
                 await Task.Run(() => Directory.GetFiles(modDirectory).ToList()),
                 new List<string>(),
                 new List<string>()

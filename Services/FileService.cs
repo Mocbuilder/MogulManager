@@ -47,9 +47,13 @@ namespace MogulManager.Services
         {
             string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
+
+            string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
+            modDirectories = modDirectories.Concat(Directory.GetDirectories(disabledPluginsDirectory)).ToArray();
+
             List<Mod> mods = new List<Mod>();
 
-            // Get all mods from subdirectories of the plugins directory (therefore including ~/plugins/MogulManager/)
+            // Get all mods from subdirectories of the plugins directory
             foreach (string modDirectory in modDirectories)
             {
                 // Load mod information from json file or get default info

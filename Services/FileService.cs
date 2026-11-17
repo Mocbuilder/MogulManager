@@ -48,9 +48,18 @@ namespace MogulManager.Services
         public static async Task<List<Mod>> LoadMods(string gameDirectory)
         {
             string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
-            string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
-
             string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
+
+            if (!Path.Exists(disabledPluginsDirectory))
+            {
+                Directory.CreateDirectory(disabledPluginsDirectory);
+            }
+            if (!Path.Exists(pluginsDirectory))
+            {
+                Directory.CreateDirectory(pluginsDirectory);
+            }
+
+            string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
             modDirectories = modDirectories.Concat(Directory.GetDirectories(disabledPluginsDirectory)).ToArray();
 
             List<Mod> mods = new List<Mod>();

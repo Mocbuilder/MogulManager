@@ -1,23 +1,80 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
 namespace MogulManager.Models
 {
-    public class Mod
+    public class Mod : INotifyPropertyChanged
     {
-        public string Name { get; set; }
-        public string Version { get; set; }
-        public string Author { get; set; }
-        public string Description { get; set; }
-        public bool IsEnabled { get; set; } = true;
-        public List<string> Files { get; set; }
-        public List<string> Dependencies { get; set; }
-        public List<string> Conflicts { get; set; }
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        public Mod(string name, string version, string author, string description, bool isEnabled, List<string> files, List<string> dependencies, List<string> conflicts)
+        private string name = string.Empty;
+        private string version = string.Empty;
+        private string author = string.Empty;
+        private string description = string.Empty;
+        private bool isEnabled = true;
+        private List<string> files = new();
+        private List<string> dependencies = new();
+        private List<string> conflicts = new();
+
+        public string Name
+        {
+            get => name;
+            set => SetProperty(ref name, value);
+        }
+
+        public string Version
+        {
+            get => version;
+            set => SetProperty(ref version, value);
+        }
+
+        public string Author
+        {
+            get => author;
+            set => SetProperty(ref author, value);
+        }
+
+        public string Description
+        {
+            get => description;
+            set => SetProperty(ref description, value);
+        }
+
+        public bool IsEnabled
+        {
+            get => isEnabled;
+            set => SetProperty(ref isEnabled, value);
+        }
+
+        public List<string> Files
+        {
+            get => files;
+            set => SetProperty(ref files, value);
+        }
+
+        public List<string> Dependencies
+        {
+            get => dependencies;
+            set => SetProperty(ref dependencies, value);
+        }
+
+        public List<string> Conflicts
+        {
+            get => conflicts;
+            set => SetProperty(ref conflicts, value);
+        }
+
+        public Mod() { }
+
+        public Mod(string name, string version, string author,
+            string description, bool isEnabled,
+            List<string> files, List<string> dependencies,
+            List<string> conflicts)
         {
             Name = name;
             Version = version;
@@ -29,18 +86,39 @@ namespace MogulManager.Models
             Conflicts = conflicts;
         }
 
+        //Trigger the PropertyChanged event for a specific property so that the UI (mainly the MainForm DataGridView) can update automatically
+        protected virtual void OnPropertyChanged(
+            [CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this,
+                new PropertyChangedEventArgs(propertyName));
+        }
+
+        protected bool SetProperty<T>(
+            ref T field,
+            T value,
+            [CallerMemberName] string? propertyName = null)
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value))
+                return false;
+
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
+        }
+
         public static async Task<Mod> LoadFromJson(string jsonFilePath)
         {
-            // Load the mod information from a JSON file. Example File is under Examples/ExampleMod/mod.json
             string jsonContent = await File.ReadAllTextAsync(jsonFilePath);
-            return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent) ?? throw new Exception($"Deserialization of Mod Information from JSON failed. JSON-File: {jsonFilePath}");
+
+            return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent)
+                ?? throw new Exception(
+                    $"Deserialization of Mod Information from JSON failed. JSON-File: {jsonFilePath}");
         }
 
         public static async Task<Mod> LoadDefaultInfo(string modDirectory)
         {
-            //Read the bare minimun information from the mod directory, for when there is no json file available.
-            return new Mod
-            (
+            return new Mod(
                 Path.GetFileName(modDirectory),
                 "Unknown",
                 "Unknown",

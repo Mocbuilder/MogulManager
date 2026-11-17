@@ -33,12 +33,14 @@
             panel_footer1 = new Panel();
             panel_footer2 = new Panel();
             panel1 = new Panel();
-            dataGridView_main = new DataGridView();
+            iconButton1 = new MogulManager.Forms.Controls.IconButton();
+            dataGridViewMods = new DataGridView();
             Select = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
             tableLayoutPanel_main.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dataGridView_main).BeginInit();
+            panel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
             SuspendLayout();
             // 
             // tableLayoutPanel_main
@@ -50,7 +52,7 @@
             tableLayoutPanel_main.Controls.Add(panel_footer1, 0, 1);
             tableLayoutPanel_main.Controls.Add(panel_footer2, 1, 1);
             tableLayoutPanel_main.Controls.Add(panel1, 1, 0);
-            tableLayoutPanel_main.Controls.Add(dataGridView_main, 0, 0);
+            tableLayoutPanel_main.Controls.Add(dataGridViewMods, 0, 0);
             tableLayoutPanel_main.Dock = DockStyle.Fill;
             tableLayoutPanel_main.Location = new Point(0, 0);
             tableLayoutPanel_main.Margin = new Padding(0);
@@ -82,20 +84,38 @@
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(38, 38, 38);
+            panel1.Controls.Add(iconButton1);
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(537, 3);
             panel1.Name = "panel1";
             panel1.Size = new Size(224, 313);
             panel1.TabIndex = 2;
             // 
-            // dataGridView_main
+            // iconButton1
             // 
-            dataGridView_main.AllowUserToAddRows = false;
-            dataGridView_main.AllowUserToDeleteRows = false;
-            dataGridView_main.BackgroundColor = SystemColors.ControlDarkDark;
-            dataGridView_main.BorderStyle = BorderStyle.None;
-            dataGridView_main.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView_main.Columns.AddRange(new DataGridViewColumn[] { Select, Status, Mod });
+            iconButton1.BackColor = Color.FromArgb(48, 48, 48);
+            iconButton1.ButtonText = "";
+            iconButton1.ForeColor = Color.White;
+            iconButton1.HoverBackColor = Color.FromArgb(58, 58, 58);
+            iconButton1.Icon = null;
+            iconButton1.Location = new Point(20, 9);
+            iconButton1.Name = "iconButton1";
+            iconButton1.NormalBackColor = Color.FromArgb(48, 48, 48);
+            iconButton1.Padding = new Padding(12, 0, 12, 0);
+            iconButton1.PressedBackColor = Color.FromArgb(65, 65, 65);
+            iconButton1.Size = new Size(195, 58);
+            iconButton1.TabIndex = 0;
+            iconButton1.TextColor = Color.White;
+            iconButton1.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            // 
+            // dataGridViewMods
+            // 
+            dataGridViewMods.AllowUserToAddRows = false;
+            dataGridViewMods.AllowUserToDeleteRows = false;
+            dataGridViewMods.BackgroundColor = SystemColors.ControlDarkDark;
+            dataGridViewMods.BorderStyle = BorderStyle.None;
+            dataGridViewMods.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewMods.Columns.AddRange(new DataGridViewColumn[] { Select, Status, Mod });
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = SystemColors.WindowFrame;
             dataGridViewCellStyle1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -103,12 +123,12 @@
             dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle1.SelectionForeColor = SystemColors.ControlDark;
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
-            dataGridView_main.DefaultCellStyle = dataGridViewCellStyle1;
-            dataGridView_main.Dock = DockStyle.Fill;
-            dataGridView_main.Location = new Point(3, 3);
-            dataGridView_main.Name = "dataGridView_main";
-            dataGridView_main.Size = new Size(528, 313);
-            dataGridView_main.TabIndex = 3;
+            dataGridViewMods.DefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewMods.Dock = DockStyle.Fill;
+            dataGridViewMods.Location = new Point(3, 3);
+            dataGridViewMods.Name = "dataGridViewMods";
+            dataGridViewMods.Size = new Size(528, 313);
+            dataGridViewMods.TabIndex = 3;
             // 
             // Select
             // 
@@ -135,9 +155,11 @@
             Margin = new Padding(2);
             Name = "MainForm";
             Text = "MainForm";
+            FormClosed += MainForm_FormClosed;
             Load += MainForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)dataGridView_main).EndInit();
+            panel1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dataGridViewMods).EndInit();
             ResumeLayout(false);
         }
 
@@ -147,9 +169,10 @@
         private Panel panel_footer1;
         private Panel panel_footer2;
         private Panel panel1;
-        private DataGridView dataGridView_main;
+        private DataGridView dataGridViewMods;
         private DataGridViewCheckBoxColumn Select;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn Mod;
+        private Forms.Controls.IconButton iconButton1;
     }
 }

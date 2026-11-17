@@ -183,7 +183,6 @@
             ClientSize = new Size(484, 204);
             ControlBox = false;
             Controls.Add(tableLayoutPanel_main);
-            FormBorderStyle = FormBorderStyle.FixedToolWindow;
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "DirectorySelectionForm";

@@ -1,5 +1,6 @@
-using MogulManager.Services;
 using MogulManager.Models;
+using MogulManager.Services;
+using System.ComponentModel;
 using System.Data;
 
 namespace MogulManager
@@ -7,31 +8,130 @@ namespace MogulManager
     public partial class MainForm : Form
     {
         public ServiceHandler _serviceHandler;
+        private BindingList<Mod> _mods;
 
         public MainForm(ServiceHandler serviceHandler)
         {
-            _serviceHandler = serviceHandler;
-
             InitializeComponent();
+
+            _serviceHandler = serviceHandler;
+            _mods = new BindingList<Mod>(_serviceHandler.Mods);
+            dataGridViewMods.DataSource = _mods;
+
+            dataGridViewMods.CurrentCellDirtyStateChanged += dataGridViewMods_CurrentCellDirtyStateChanged;
+
+            dataGridViewMods.CellValueChanged += dataGridViewMods_CellValueChanged;
+        }
+
+        private List<Mod> GetSelectedMods()
+        {
+            return dataGridViewMods.SelectedRows
+                .Cast<DataGridViewRow>()
+                .Select(row => row.DataBoundItem as Mod)
+                .Where(mod => mod != null)
+                .ToList()!;
+        }
+
+        private void InitializeModsDataGridView()
+        {
+            dataGridViewMods.AutoGenerateColumns = false;
+            dataGridViewMods.AllowUserToAddRows = false;
+            dataGridViewMods.AllowUserToDeleteRows = false;
+            dataGridViewMods.ReadOnly = false;
+
+            dataGridViewMods.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridViewMods.MultiSelect = true;
+
+            dataGridViewMods.RowHeadersVisible = false;
+            dataGridViewMods.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            dataGridViewMods.Columns.Clear();
+
+            dataGridViewMods.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Name",
+                HeaderText = "Name",
+                DataPropertyName = nameof(MogulManager.Models.Mod.Name),
+                ReadOnly = true,
+                FillWeight = 100
+            });
+
+            dataGridViewMods.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Author",
+                HeaderText = "Author",
+                DataPropertyName = nameof(MogulManager.Models.Mod.Author),
+                ReadOnly = true,
+                FillWeight = 60
+            });
+
+            dataGridViewMods.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Version",
+                HeaderText = "Version",
+                DataPropertyName = nameof(MogulManager.Models.Mod.Version),
+                ReadOnly = true,
+                FillWeight = 40
+            });
+
+            dataGridViewMods.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Description",
+                HeaderText = "Description",
+                DataPropertyName = nameof(MogulManager.Models.Mod.Description),
+                ReadOnly = true,
+                FillWeight = 150
+            });
+
+            dataGridViewMods.Columns.Add(new DataGridViewCheckBoxColumn
+            {
+                Name = "IsEnabled",
+                HeaderText = "Enabled",
+                DataPropertyName = nameof(MogulManager.Models.Mod.IsEnabled),
+                ReadOnly = false,
+                FillWeight = 35
+            });
+        }
+
+        private void dataGridViewMods_CurrentCellDirtyStateChanged(object? sender, EventArgs e)
+        {
+            if (dataGridViewMods.IsCurrentCellDirty)
+            {
+                dataGridViewMods.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private void dataGridViewMods_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            if (dataGridViewMods.Columns[e.ColumnIndex].Name == "IsEnabled")
+            {
+                Mod? mod = dataGridViewMods.Rows[e.RowIndex].DataBoundItem as Mod;
+                if (mod == null)
+                    return;
+
+                //ServiceHandler's Mod Instance is already updated because of the BindingList, so we can just call the FileService to actually enable/disable the mod
+                if (mod.IsEnabled)
+                {
+                    FileService.EnableMod(_serviceHandler.GameDirectory, mod);
+                }
+                else
+                {
+                    FileService.DisableMod(_serviceHandler.GameDirectory, mod);
+                }
+            }
         }
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            dataGridView_main.DataSource = ParseModsAsDataView(_serviceHandler.Mods);
+            InitializeModsDataGridView();
         }
 
-        private DataView ParseModsAsDataView(List<Mod> mods)
+        private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
-            var dataTable = new System.Data.DataTable();
-            dataTable.Columns.Add("Name", typeof(string));
-            dataTable.Columns.Add("Version", typeof(string));
-            dataTable.Columns.Add("Author", typeof(string));
-            dataTable.Columns.Add("Description", typeof(string));
-            foreach (var mod in mods)
-            {
-                dataTable.Rows.Add(mod.Name, mod.Version, mod.Author, mod.Description);
-            }
-            return dataTable.DefaultView;
+            Application.Exit();
         }
     }
 }

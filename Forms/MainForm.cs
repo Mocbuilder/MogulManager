@@ -112,6 +112,12 @@ namespace MogulManager
                 if (mod == null)
                     return;
 
+                if (!mod.IsCompliant)
+                {
+                    MessageBox.Show($"The mod '{mod.Name}' is not compliant and cannot be disabled.", "Mod Compliance Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
                 //ServiceHandler's Mod Instance is already updated because of the BindingList, so we can just call the FileService to actually enable/disable the mod
                 if (mod.IsEnabled)
                 {

@@ -17,6 +17,7 @@ namespace MogulManager.Models
         private string author = string.Empty;
         private string description = string.Empty;
         private bool isEnabled = true;
+        private bool isCompliant = true;
         private List<string> files = new();
         private List<string> dependencies = new();
         private List<string> conflicts = new();
@@ -51,6 +52,12 @@ namespace MogulManager.Models
             set => SetProperty(ref isEnabled, value);
         }
 
+        public bool IsCompliant
+        {
+            get => isCompliant;
+            set => SetProperty(ref isCompliant, value);
+        }
+
         public List<string> Files
         {
             get => files;
@@ -72,7 +79,7 @@ namespace MogulManager.Models
         public Mod() { }
 
         public Mod(string name, string version, string author,
-            string description, bool isEnabled,
+            string description, bool isEnabled, bool isCompliant,
             List<string> files, List<string> dependencies,
             List<string> conflicts)
         {
@@ -81,6 +88,7 @@ namespace MogulManager.Models
             Author = author;
             Description = description;
             IsEnabled = isEnabled;
+            IsCompliant = isCompliant;
             Files = files;
             Dependencies = dependencies;
             Conflicts = conflicts;
@@ -124,6 +132,7 @@ namespace MogulManager.Models
                 "Unknown",
                 "No description available.",
                 true,
+                false,
                 await Task.Run(() => Directory.GetFiles(modDirectory).ToList()),
                 new List<string>(),
                 new List<string>()

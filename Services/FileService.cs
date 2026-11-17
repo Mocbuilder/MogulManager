@@ -85,48 +85,44 @@ namespace MogulManager.Services
 
         public static void DisableMod(string gameDirectory, Mod mod)
         {
+            string pluginDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
-            Directory.CreateDirectory(disabledPluginsDirectory);
+
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
+
             Directory.CreateDirectory(specificDisabledPluginDirectory);
 
-            foreach (string filepath in DecodeRelativePaths(mod.Files, Path.Combine(gameDirectory, "BepInEx", "plugins")))
+            foreach (string relativePath in mod.Files)
             {
-                File.Move(filepath, specificDisabledPluginDirectory);
+                string sourceFile = Path.Combine(pluginDirectory, relativePath);
+                string destinationFile = Path.Combine(specificDisabledPluginDirectory, relativePath);
+
+                if (!File.Exists(sourceFile))
+                    continue;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destinationFile)!);
+
+                File.Move(sourceFile, destinationFile, true);
+
+                // Remove empty parent directories
+                string? directory = Path.GetDirectoryName(sourceFile);
+
+                while (directory != null &&
+                       directory != pluginDirectory &&
+                       Directory.Exists(directory) &&
+                       !Directory.EnumerateFileSystemEntries(directory).Any())
+                {
+                    Directory.Delete(directory);
+                    directory = Path.GetDirectoryName(directory);
+                }
             }
+
+            // Update mod.json after moving all files
+            string modJsonPath = Path.Combine(specificDisabledPluginDirectory, mod.Files
+                .First(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase)));
 
             JsonNode node;
-            string filePath = Path.Combine(specificDisabledPluginDirectory, "mod.json");
 
-            try
-            {
-                string json = File.Exists(filePath) ? File.ReadAllText(filePath) : "{}";
-
-                node = JsonNode.Parse(json) ?? new JsonObject();
-            }
-            catch (JsonException)
-            {
-                node = new JsonObject();
-            }
-
-            node["Enabled"] = false;
-            mod.IsEnabled = false;
-            File.WriteAllText(specificDisabledPluginDirectory, node.ToJsonString());
-        }
-
-        public static void EnableMod(string gameDirectory, Mod mod)
-        {
-            string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
-            string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
-            string specificPluginDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins", mod.Name);
-            Directory.CreateDirectory(specificPluginDirectory);
-
-            foreach (string filepath in DecodeRelativePaths(mod.Files, specificDisabledPluginDirectory))
-            {
-                File.Move(filepath, specificPluginDirectory);
-            }
-            JsonNode node;
-            string modJsonPath = Path.Combine(specificPluginDirectory, "mod.json");
             try
             {
                 string json = File.Exists(modJsonPath) ? File.ReadAllText(modJsonPath) : "{}";
@@ -136,9 +132,68 @@ namespace MogulManager.Services
             {
                 node = new JsonObject();
             }
-            node["Enabled"] = true;
-            mod.IsEnabled = true;
+
+            node[nameof(Mod.IsEnabled)] = false;
+
             File.WriteAllText(modJsonPath, node.ToJsonString());
+
+            mod.IsEnabled = false;
+        }
+
+        public static void EnableMod(string gameDirectory, Mod mod)
+        {
+            string pluginDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
+            string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
+
+            string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
+
+            foreach (string relativePath in mod.Files)
+            {
+                string sourceFile = Path.Combine(specificDisabledPluginDirectory, relativePath);
+                string destinationFile = Path.Combine(pluginDirectory, relativePath);
+
+                if (!File.Exists(sourceFile))
+                    continue;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destinationFile)!);
+
+                File.Move(sourceFile, destinationFile, true);
+
+                // Remove empty parent directories
+                string? directory = Path.GetDirectoryName(sourceFile);
+
+                while (directory != null &&
+                       directory != specificDisabledPluginDirectory &&
+                       Directory.Exists(directory) &&
+                       !Directory.EnumerateFileSystemEntries(directory).Any())
+                {
+                    Directory.Delete(directory);
+                    directory = Path.GetDirectoryName(directory);
+                }
+            }
+
+            // Update mod.json after moving all files
+            string modJsonPath = Path.Combine(pluginDirectory, mod.Files
+                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
+                ?? throw new FileNotFoundException("mod.json not found in mod.Files"));
+
+            JsonNode node;
+
+            try
+            {
+                string json = File.Exists(modJsonPath) ? File.ReadAllText(modJsonPath) : "{}";
+                node = JsonNode.Parse(json) ?? new JsonObject();
+            }
+            catch (JsonException)
+            {
+                node = new JsonObject();
+            }
+
+            node[nameof(Mod.IsEnabled)] = true;
+
+            File.WriteAllText(modJsonPath, node.ToJsonString());
+
+            mod.IsEnabled = true;
         }
 
         public static List<string> DecodeRelativePaths(List<string> Files, string pluginsDirectory)

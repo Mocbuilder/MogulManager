@@ -91,7 +91,6 @@ namespace MogulManager.Services
 
             try
             {
-                
                 string json = File.Exists(filePath) ? File.ReadAllText(filePath) : "{}";
 
                 node = JsonNode.Parse(json) ?? new JsonObject();
@@ -102,7 +101,35 @@ namespace MogulManager.Services
             }
 
             node["Enabled"] = false;
+            mod.IsEnabled = false;
             File.WriteAllText(specificDisabledPluginDirectory, node.ToJsonString());
+        }
+
+        public static void EnableMod(string gameDirectory, Mod mod)
+        {
+            string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
+            string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
+            string specificPluginDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins", mod.Name);
+            Directory.CreateDirectory(specificPluginDirectory);
+
+            foreach (string filepath in DecodeRelativePaths(mod.Files, specificDisabledPluginDirectory))
+            {
+                File.Move(filepath, specificPluginDirectory);
+            }
+            JsonNode node;
+            string modJsonPath = Path.Combine(specificPluginDirectory, "mod.json");
+            try
+            {
+                string json = File.Exists(modJsonPath) ? File.ReadAllText(modJsonPath) : "{}";
+                node = JsonNode.Parse(json) ?? new JsonObject();
+            }
+            catch (JsonException)
+            {
+                node = new JsonObject();
+            }
+            node["Enabled"] = true;
+            mod.IsEnabled = true;
+            File.WriteAllText(modJsonPath, node.ToJsonString());
         }
 
         public static List<string> DecodeRelativePaths(List<string> Files, string pluginsDirectory)

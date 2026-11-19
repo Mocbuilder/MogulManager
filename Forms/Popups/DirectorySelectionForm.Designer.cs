@@ -167,6 +167,7 @@
             // 
             textBox_selectedDirectory.BackColor = Color.FromArgb(48, 48, 48);
             textBox_selectedDirectory.BorderStyle = BorderStyle.FixedSingle;
+            textBox_selectedDirectory.ForeColor = SystemColors.ControlLight;
             textBox_selectedDirectory.Location = new Point(9, 22);
             textBox_selectedDirectory.Name = "textBox_selectedDirectory";
             textBox_selectedDirectory.Size = new Size(405, 23);

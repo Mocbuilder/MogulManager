@@ -52,6 +52,7 @@ namespace MogulManager.Forms.Popups
 
         private void button_select_Click(object sender, EventArgs e)
         {
+            SelectedDirectory = textBox_selectedDirectory.Text;
             if (!ValidateSelectedPath())
             {
                 throw new Exception("Selected Path was not valid");

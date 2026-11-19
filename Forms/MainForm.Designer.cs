@@ -28,18 +28,18 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             tableLayoutPanel_main = new TableLayoutPanel();
             panel_footer1 = new Panel();
             panel_footer2 = new Panel();
             panel1 = new Panel();
-            iconButton1 = new MogulManager.Forms.Controls.IconButton();
+            iconButton_install = new MogulManager.Forms.Controls.IconButton();
             dataGridViewMods = new DataGridView();
             Select = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
             tableLayoutPanel_main.SuspendLayout();
-            panel1.SuspendLayout();
+            panel_footer1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
             SuspendLayout();
             // 
@@ -66,6 +66,7 @@
             // panel_footer1
             // 
             panel_footer1.BackColor = Color.FromArgb(38, 38, 38);
+            panel_footer1.Controls.Add(iconButton_install);
             panel_footer1.Dock = DockStyle.Fill;
             panel_footer1.Location = new Point(3, 322);
             panel_footer1.Name = "panel_footer1";
@@ -84,29 +85,28 @@
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(38, 38, 38);
-            panel1.Controls.Add(iconButton1);
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(537, 3);
             panel1.Name = "panel1";
             panel1.Size = new Size(224, 313);
             panel1.TabIndex = 2;
             // 
-            // iconButton1
+            // iconButton_install
             // 
-            iconButton1.BackColor = Color.FromArgb(48, 48, 48);
-            iconButton1.ButtonText = "";
-            iconButton1.ForeColor = Color.White;
-            iconButton1.HoverBackColor = Color.FromArgb(58, 58, 58);
-            iconButton1.Icon = null;
-            iconButton1.Location = new Point(20, 9);
-            iconButton1.Name = "iconButton1";
-            iconButton1.NormalBackColor = Color.FromArgb(48, 48, 48);
-            iconButton1.Padding = new Padding(12, 0, 12, 0);
-            iconButton1.PressedBackColor = Color.FromArgb(65, 65, 65);
-            iconButton1.Size = new Size(195, 58);
-            iconButton1.TabIndex = 0;
-            iconButton1.TextColor = Color.White;
-            iconButton1.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            iconButton_install.BackColor = Color.FromArgb(48, 48, 48);
+            iconButton_install.ButtonText = "";
+            iconButton_install.ForeColor = Color.White;
+            iconButton_install.HoverBackColor = Color.FromArgb(58, 58, 58);
+            iconButton_install.Icon = null;
+            iconButton_install.Location = new Point(9, 3);
+            iconButton_install.Name = "iconButton_install";
+            iconButton_install.NormalBackColor = Color.FromArgb(48, 48, 48);
+            iconButton_install.Padding = new Padding(12, 0, 12, 0);
+            iconButton_install.PressedBackColor = Color.FromArgb(65, 65, 65);
+            iconButton_install.Size = new Size(203, 57);
+            iconButton_install.TabIndex = 0;
+            iconButton_install.TextColor = Color.White;
+            iconButton_install.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             // 
             // dataGridViewMods
             // 
@@ -116,14 +116,14 @@
             dataGridViewMods.BorderStyle = BorderStyle.None;
             dataGridViewMods.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewMods.Columns.AddRange(new DataGridViewColumn[] { Select, Status, Mod });
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = SystemColors.WindowFrame;
-            dataGridViewCellStyle1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle1.ForeColor = SystemColors.Control;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.ControlDark;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
-            dataGridViewMods.DefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = SystemColors.WindowFrame;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle2.ForeColor = SystemColors.Control;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.ControlDark;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+            dataGridViewMods.DefaultCellStyle = dataGridViewCellStyle2;
             dataGridViewMods.Dock = DockStyle.Fill;
             dataGridViewMods.Location = new Point(3, 3);
             dataGridViewMods.Name = "dataGridViewMods";
@@ -158,7 +158,7 @@
             FormClosed += MainForm_FormClosed;
             Load += MainForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);
-            panel1.ResumeLayout(false);
+            panel_footer1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).EndInit();
             ResumeLayout(false);
         }
@@ -173,6 +173,6 @@
         private DataGridViewCheckBoxColumn Select;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn Mod;
-        private Forms.Controls.IconButton iconButton1;
+        private Forms.Controls.IconButton iconButton_install;
     }
 }

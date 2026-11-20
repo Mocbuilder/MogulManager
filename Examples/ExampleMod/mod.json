@@ -4,6 +4,7 @@
   "Author": "Mocbuilder",
   "Description": "This is an example mod.",
   "IsEnabled": true,
+  "IsCompliant": true,
   "Files": [
     "exampleMod.dll",
     "exampleOtherFile.dll"

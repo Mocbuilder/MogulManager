@@ -20,6 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="bepinex.zip" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Models\Mod\" />
     <Folder Include="Resources\" />
   </ItemGroup>

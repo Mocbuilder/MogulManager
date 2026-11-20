@@ -28,12 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             tableLayoutPanel_main = new TableLayoutPanel();
             panel_footer1 = new Panel();
+            iconButton_install = new MogulManager.Forms.Controls.IconButton();
             panel_footer2 = new Panel();
             panel1 = new Panel();
-            iconButton_install = new MogulManager.Forms.Controls.IconButton();
             dataGridViewMods = new DataGridView();
             Select = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
@@ -73,6 +73,23 @@
             panel_footer1.Size = new Size(528, 132);
             panel_footer1.TabIndex = 0;
             // 
+            // iconButton_install
+            // 
+            iconButton_install.BackColor = Color.FromArgb(48, 48, 48);
+            iconButton_install.ButtonText = "";
+            iconButton_install.ForeColor = Color.White;
+            iconButton_install.HoverBackColor = Color.FromArgb(58, 58, 58);
+            iconButton_install.Icon = null;
+            iconButton_install.Location = new Point(9, 3);
+            iconButton_install.Name = "iconButton_install";
+            iconButton_install.NormalBackColor = Color.FromArgb(48, 48, 48);
+            iconButton_install.Padding = new Padding(12, 0, 12, 0);
+            iconButton_install.PressedBackColor = Color.FromArgb(65, 65, 65);
+            iconButton_install.Size = new Size(203, 57);
+            iconButton_install.TabIndex = 0;
+            iconButton_install.TextColor = Color.White;
+            iconButton_install.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            // 
             // panel_footer2
             // 
             panel_footer2.BackColor = Color.FromArgb(38, 38, 38);
@@ -91,23 +108,6 @@
             panel1.Size = new Size(224, 313);
             panel1.TabIndex = 2;
             // 
-            // iconButton_install
-            // 
-            iconButton_install.BackColor = Color.FromArgb(48, 48, 48);
-            iconButton_install.ButtonText = "";
-            iconButton_install.ForeColor = Color.White;
-            iconButton_install.HoverBackColor = Color.FromArgb(58, 58, 58);
-            iconButton_install.Icon = null;
-            iconButton_install.Location = new Point(9, 3);
-            iconButton_install.Name = "iconButton_install";
-            iconButton_install.NormalBackColor = Color.FromArgb(48, 48, 48);
-            iconButton_install.Padding = new Padding(12, 0, 12, 0);
-            iconButton_install.PressedBackColor = Color.FromArgb(65, 65, 65);
-            iconButton_install.Size = new Size(203, 57);
-            iconButton_install.TabIndex = 0;
-            iconButton_install.TextColor = Color.White;
-            iconButton_install.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            // 
             // dataGridViewMods
             // 
             dataGridViewMods.AllowUserToAddRows = false;
@@ -116,14 +116,14 @@
             dataGridViewMods.BorderStyle = BorderStyle.None;
             dataGridViewMods.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewMods.Columns.AddRange(new DataGridViewColumn[] { Select, Status, Mod });
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = SystemColors.WindowFrame;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle2.ForeColor = SystemColors.Control;
-            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = SystemColors.ControlDark;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            dataGridViewMods.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = SystemColors.WindowFrame;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle1.ForeColor = SystemColors.Control;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.ControlDark;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
+            dataGridViewMods.DefaultCellStyle = dataGridViewCellStyle1;
             dataGridViewMods.Dock = DockStyle.Fill;
             dataGridViewMods.Location = new Point(3, 3);
             dataGridViewMods.Name = "dataGridViewMods";
@@ -155,6 +155,7 @@
             Margin = new Padding(2);
             Name = "MainForm";
             Text = "MainForm";
+            WindowState = FormWindowState.Maximized;
             FormClosed += MainForm_FormClosed;
             Load += MainForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);

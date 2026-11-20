@@ -51,7 +51,7 @@ namespace MogulManager.Forms
                 var result = MessageBox.Show("BepInEx is not installed in the selected game directory. Would you like to install it now?", "BepInEx Not Found", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (result == DialogResult.Yes)
                 {
-                    //await InstallBepInEx(gameDirectory);
+                    InstallBepInEx(gameDirectory);
                 }
                 else
                 {

@@ -1,7 +1,11 @@
 ﻿using MogulManager.Models;
+using MogulManager.Properties;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -40,6 +44,29 @@ namespace MogulManager.Services
             string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             if (!Path.Exists(pluginsDirectory)) return false;
             return true;
+        }
+
+        public static void InstallBepInEx(string gameDirectory)
+        {
+            var assembly = Assembly.GetExecutingAssembly();
+            var resourceName = "MogulManager.bepinex.zip";
+
+            using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+            using (StreamReader reader = new StreamReader(stream))
+            {
+                ZipArchive zip = new ZipArchive(stream);
+                zip.ExtractToDirectory(gameDirectory, true);
+            }
+
+            MessageBox.Show("To complete the BepInEx installation, MineMogul has to be started once. As soon as it comes to the Main Menu you can close it and open MogulManager again.", "BepInEx Installation", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = Path.Combine(gameDirectory, "MineMogul.exe"),
+                WorkingDirectory = gameDirectory,
+                UseShellExecute = false,
+                WindowStyle = ProcessWindowStyle.Normal    // if possible to start hidden, otherwise user has to do it himself
+            };
+            Process.Start(startInfo);
         }
 
         public static async Task<List<Mod>> LoadMods(string gameDirectory)

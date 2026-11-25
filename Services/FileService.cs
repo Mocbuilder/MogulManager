@@ -1,6 +1,7 @@
 ﻿using MogulManager.Models;
 using System;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -206,6 +207,24 @@ namespace MogulManager.Services
             }
 
             return paths;
+        }
+
+        public static (bool success, string message) InstallMod(string modZipPath, ServiceHandler serviceHandler)
+        {
+            string tempExtractPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            ZipFile.ExtractToDirectory(modZipPath, tempExtractPath);
+
+            // Check if mod.json exists in the extracted files
+            if (!File.Exists(Path.Combine(tempExtractPath, "mod.json")))
+            {
+                return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.");
+            }
+
+            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+            Mod newMod = Mod.LoadFromJson(Path.Combine(tempExtractPath, "mod.json")).Result;
+            //serviceHandler.AddMod(newMod);
+
+            return (true, "Mod installed successfully.");
         }
     }
 }

@@ -16,10 +16,10 @@ namespace MogulManager
             Application.ThreadException += new ThreadExceptionEventHandler(Application_ThreadException);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
+            
+            ApplicationConfiguration.Initialize();
 
             ServiceHandler _serviceHandler = new ServiceHandler();
-
-            ApplicationConfiguration.Initialize();
             Application.Run(new SplashScreen(_serviceHandler));
         }
 

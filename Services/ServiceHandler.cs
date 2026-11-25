@@ -10,6 +10,8 @@ namespace MogulManager.Services
 {
     public class ServiceHandler
     {
+        public MainForm MainForm { get; set; }
+
         public List<Mod> Mods { get; set; } = new List<Mod>();
 
         private string _gameDirectory = "";
@@ -29,6 +31,16 @@ namespace MogulManager.Services
             ConfigurationService.SaveConfiguration(this);
         }
 
-        public ServiceHandler() { }
+        public ServiceHandler() 
+        {
+            MainForm = new MainForm(this);
+        }
+
+        public void AddMods(List<Mod> mods)
+        {
+            Mods.AddRange(mods);
+            MainForm.UpdateModList(Mods);
+            ConfigurationService.SaveConfiguration(this);
+        }
     }
 }

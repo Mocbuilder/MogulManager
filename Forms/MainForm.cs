@@ -32,6 +32,12 @@ namespace MogulManager
                 .ToList()!;
         }
 
+        public void UpdateModList(List<Mod> mods)
+        {
+            _mods = new BindingList<Mod>(mods);
+            dataGridViewMods.Refresh();
+        }
+
         private void InitializeModsDataGridView()
         {
             dataGridViewMods.AutoGenerateColumns = false;
@@ -138,6 +144,11 @@ namespace MogulManager
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             Application.Exit();
+        }
+
+        private void iconButton_installMod_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

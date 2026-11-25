@@ -47,8 +47,7 @@ namespace MogulManager.Forms
             // Game directory is valid, proceed with loading mods
             _serviceHandler.Mods = await LoadMods(gameDirectory);
 
-            MainForm mainForm = new MainForm(_serviceHandler);
-            mainForm.Show();
+            _serviceHandler.MainForm.Show();
             this.Hide();
         }
 

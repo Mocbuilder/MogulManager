@@ -31,6 +31,7 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             tableLayoutPanel_main = new TableLayoutPanel();
             panel_footer1 = new Panel();
+            iconButton_install = new MogulManager.Forms.Controls.IconButton();
             panel_footer2 = new Panel();
             panel1 = new Panel();
             iconButton_installMod = new MogulManager.Forms.Controls.IconButton();
@@ -39,7 +40,7 @@
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
             tableLayoutPanel_main.SuspendLayout();
-            panel1.SuspendLayout();
+            panel_footer1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
             SuspendLayout();
             // 
@@ -66,11 +67,29 @@
             // panel_footer1
             // 
             panel_footer1.BackColor = Color.FromArgb(38, 38, 38);
+            panel_footer1.Controls.Add(iconButton_install);
             panel_footer1.Dock = DockStyle.Fill;
             panel_footer1.Location = new Point(3, 322);
             panel_footer1.Name = "panel_footer1";
             panel_footer1.Size = new Size(528, 132);
             panel_footer1.TabIndex = 0;
+            // 
+            // iconButton_install
+            // 
+            iconButton_install.BackColor = Color.FromArgb(48, 48, 48);
+            iconButton_install.ButtonText = "";
+            iconButton_install.ForeColor = Color.White;
+            iconButton_install.HoverBackColor = Color.FromArgb(58, 58, 58);
+            iconButton_install.Icon = null;
+            iconButton_install.Location = new Point(9, 3);
+            iconButton_install.Name = "iconButton_install";
+            iconButton_install.NormalBackColor = Color.FromArgb(48, 48, 48);
+            iconButton_install.Padding = new Padding(12, 0, 12, 0);
+            iconButton_install.PressedBackColor = Color.FromArgb(65, 65, 65);
+            iconButton_install.Size = new Size(203, 57);
+            iconButton_install.TabIndex = 0;
+            iconButton_install.TextColor = Color.White;
+            iconButton_install.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             // 
             // panel_footer2
             // 
@@ -156,10 +175,11 @@
             Margin = new Padding(2);
             Name = "MainForm";
             Text = "MainForm";
+            WindowState = FormWindowState.Maximized;
             FormClosed += MainForm_FormClosed;
             Load += MainForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);
-            panel1.ResumeLayout(false);
+            panel_footer1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).EndInit();
             ResumeLayout(false);
         }

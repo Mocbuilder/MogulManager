@@ -44,6 +44,23 @@ namespace MogulManager.Forms
             }
             _serviceHandler.GameDirectory = gameDirectory;
 
+            //Check if BepInEx is installed
+            if (!IsBepInExInstalled(gameDirectory))
+            {
+                // BepInEx is not installed, prompt user to install it
+                var result = MessageBox.Show("BepInEx is not installed in the selected game directory. Would you like to install it now?", "BepInEx Not Found", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (result == DialogResult.Yes)
+                {
+                    InstallBepInEx(gameDirectory);
+                }
+                else
+                {
+                    // User chose not to install BepInEx, exit the application or handle accordingly
+                    Application.Exit();
+                    return;
+                }
+            }
+
             // Game directory is valid, proceed with loading mods
             _serviceHandler.Mods = await LoadMods(gameDirectory);
 

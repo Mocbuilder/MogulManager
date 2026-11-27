@@ -7,7 +7,7 @@
   "IsCompliant": true,
   "Files": [
     "exampleMod.dll",
-    "exampleOtherFile.dll"
+    "exampleOtherFile.pkg"
   ],
   "Dependencies": [
     "Exact Name of another mod (must match the other mods 'Name' field')"

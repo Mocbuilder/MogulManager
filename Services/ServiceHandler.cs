@@ -42,5 +42,12 @@ namespace MogulManager.Services
             MainForm.UpdateModList(Mods);
             ConfigurationService.SaveConfiguration(this);
         }
+
+        public void AddMod(Mod mod)
+        {
+            Mods.Add(mod);
+            MainForm.UpdateModList(Mods);
+            ConfigurationService.SaveConfiguration(this);
+        }
     }
 }

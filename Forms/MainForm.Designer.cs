@@ -38,6 +38,7 @@
             Select = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
+            openFileDialog1 = new OpenFileDialog();
             tableLayoutPanel_main.SuspendLayout();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
@@ -109,7 +110,7 @@
             button_installMod.TabIndex = 0;
             button_installMod.TextColor = Color.White;
             button_installMod.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            button_installMod.Click += iconButton_installMod_Click;
+            button_installMod.Click += button_installMod_Click;
             // 
             // dataGridViewMods
             // 
@@ -148,6 +149,10 @@
             Mod.HeaderText = "Mod";
             Mod.Name = "Mod";
             // 
+            // openFileDialog1
+            // 
+            openFileDialog1.FileName = "openFileDialog1";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -179,5 +184,6 @@
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn Mod;
         private Forms.Controls.IconButton button_installMod;
+        private OpenFileDialog openFileDialog1;
     }
 }

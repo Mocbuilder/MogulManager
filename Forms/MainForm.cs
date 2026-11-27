@@ -151,9 +151,38 @@ namespace MogulManager
             Application.Exit();
         }
 
-        private void iconButton_installMod_Click(object sender, EventArgs e)
+        private async void button_installMod_Click(object sender, EventArgs e)
         {
+            openFileDialog1.AddExtension = true;
+            openFileDialog1.Filter = "Mod Files (*.zip)|*.zip";
+            openFileDialog1.Title = "Select a Mod File";
 
+            if (openFileDialog1.ShowDialog() != DialogResult.OK || string.IsNullOrEmpty(openFileDialog1.FileName))
+            {
+                return;
+            }
+
+            button_installMod.Enabled = false;
+
+            try
+            {
+                (bool success, string message, Mod? newMod) = await FileService.InstallMod(openFileDialog1.FileName, _serviceHandler);
+                if (!success || newMod is null)
+                {
+                    throw new Exception(message);
+                }
+
+                _serviceHandler.AddMod(newMod);
+                UpdateModList(_serviceHandler.Mods);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to install mod: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                button_installMod.Enabled = true;
+            }
         }
     }
 }

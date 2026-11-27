@@ -15,6 +15,11 @@ namespace MogulManager.Services
 {
     public class FileService
     {
+        private static readonly JsonSerializerOptions _jsonWriteOptions = new()
+        {
+            WriteIndented = true
+        };
+
         public static (bool success, string path) SearchForGameDirectory()
         {
             string fileName = "MineMogul.exe";
@@ -117,17 +122,19 @@ namespace MogulManager.Services
 
         public static void DisableMod(string gameDirectory, Mod mod)
         {
-            string pluginDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
+            string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
 
+            string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
 
             Directory.CreateDirectory(specificDisabledPluginDirectory);
 
             foreach (string relativePath in mod.Files)
             {
-                string sourceFile = Path.Combine(pluginDirectory, relativePath);
-                string destinationFile = Path.Combine(specificDisabledPluginDirectory, relativePath);
+                string normalizedRelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                string sourceFile = Path.Combine(specificPluginsDirectory, normalizedRelativePath);
+                string destinationFile = Path.Combine(specificDisabledPluginDirectory, normalizedRelativePath);
 
                 if (!File.Exists(sourceFile))
                     continue;
@@ -136,22 +143,15 @@ namespace MogulManager.Services
 
                 File.Move(sourceFile, destinationFile, true);
 
-                // Remove empty parent directories
-                string? directory = Path.GetDirectoryName(sourceFile);
-
-                while (directory != null &&
-                       directory != pluginDirectory &&
-                       Directory.Exists(directory) &&
-                       !Directory.EnumerateFileSystemEntries(directory).Any())
-                {
-                    Directory.Delete(directory);
-                    directory = Path.GetDirectoryName(directory);
-                }
+                DeleteEmptyParentDirectories(Path.GetDirectoryName(sourceFile), stopAtDirectory: pluginsDirectory);
             }
 
-            // Update mod.json after moving all files
-            string modJsonPath = Path.Combine(specificDisabledPluginDirectory, mod.Files
-                .First(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase)));
+            string modJsonRelative = mod.Files
+                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
+                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
+
+            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            string modJsonPath = Path.Combine(specificDisabledPluginDirectory, normalizedModJsonRelative);
 
             JsonNode node;
 
@@ -167,22 +167,24 @@ namespace MogulManager.Services
 
             node[nameof(Mod.IsEnabled)] = false;
 
-            File.WriteAllText(modJsonPath, node.ToJsonString());
+            File.WriteAllText(modJsonPath, node.ToJsonString(_jsonWriteOptions));
 
             mod.IsEnabled = false;
         }
 
         public static void EnableMod(string gameDirectory, Mod mod)
         {
-            string pluginDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
+            string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
 
+            string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
 
             foreach (string relativePath in mod.Files)
             {
-                string sourceFile = Path.Combine(specificDisabledPluginDirectory, relativePath);
-                string destinationFile = Path.Combine(pluginDirectory, relativePath);
+                string normalizedRelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                string sourceFile = Path.Combine(specificDisabledPluginDirectory, normalizedRelativePath);
+                string destinationFile = Path.Combine(specificPluginsDirectory, normalizedRelativePath);
 
                 if (!File.Exists(sourceFile))
                     continue;
@@ -191,23 +193,15 @@ namespace MogulManager.Services
 
                 File.Move(sourceFile, destinationFile, true);
 
-                // Remove empty parent directories
-                string? directory = Path.GetDirectoryName(sourceFile);
-
-                while (directory != null &&
-                       directory != specificDisabledPluginDirectory &&
-                       Directory.Exists(directory) &&
-                       !Directory.EnumerateFileSystemEntries(directory).Any())
-                {
-                    Directory.Delete(directory);
-                    directory = Path.GetDirectoryName(directory);
-                }
+                DeleteEmptyParentDirectories(Path.GetDirectoryName(sourceFile), stopAtDirectory: disabledPluginsDirectory);
             }
 
-            // Update mod.json after moving all files
-            string modJsonPath = Path.Combine(pluginDirectory, mod.Files
+            string modJsonRelative = mod.Files
                 .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
-                ?? throw new FileNotFoundException("mod.json not found in mod.Files"));
+                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
+
+            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            string modJsonPath = Path.Combine(specificPluginsDirectory, normalizedModJsonRelative);
 
             JsonNode node;
 
@@ -223,9 +217,32 @@ namespace MogulManager.Services
 
             node[nameof(Mod.IsEnabled)] = true;
 
-            File.WriteAllText(modJsonPath, node.ToJsonString());
+            File.WriteAllText(modJsonPath, node.ToJsonString(_jsonWriteOptions));
 
             mod.IsEnabled = true;
+        }
+
+        private static void DeleteEmptyParentDirectories(string? startDirectory, string stopAtDirectory)
+        {
+            string normalizedStop = Path.GetFullPath(stopAtDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            string? current = startDirectory;
+
+            while (!string.IsNullOrEmpty(current))
+            {
+                string normalizedCurrent = Path.GetFullPath(current)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+                if (string.Equals(normalizedCurrent, normalizedStop, StringComparison.OrdinalIgnoreCase))
+                    break;
+
+                if (!Directory.Exists(normalizedCurrent) || Directory.EnumerateFileSystemEntries(normalizedCurrent).Any())
+                    break;
+
+                Directory.Delete(normalizedCurrent);
+                current = Path.GetDirectoryName(normalizedCurrent);
+            }
         }
 
         public static List<string> DecodeRelativePaths(List<string> Files, string pluginsDirectory)
@@ -240,22 +257,56 @@ namespace MogulManager.Services
             return paths;
         }
 
-        public static (bool success, string message) InstallMod(string modZipPath, ServiceHandler serviceHandler)
+        public static async Task<(bool success, string message, Mod? newMod)> InstallMod(string modZipPath, ServiceHandler serviceHandler)
         {
             string tempExtractPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-            ZipFile.ExtractToDirectory(modZipPath, tempExtractPath);
 
-            // Check if mod.json exists in the extracted files
-            if (!File.Exists(Path.Combine(tempExtractPath, "mod.json")))
+            try
             {
-                return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.");
+                ZipFile.ExtractToDirectory(modZipPath, tempExtractPath);
+
+                string modJsonPath = Path.Combine(tempExtractPath, "mod.json");
+                if (!File.Exists(modJsonPath))
+                {
+                    return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.", null);
+                }
+
+                string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
+
+                string modDirectory = Path.Combine(pluginsDirectory, newMod.Name);
+
+                foreach (string file in newMod.Files)
+                {
+                    string sourceFile = Path.Combine(tempExtractPath, file);
+                    string destinationFile = Path.Combine(modDirectory, file);
+                    if (!File.Exists(sourceFile))
+                    {
+                        //Delete modDirectory so as not to leave half-installed mods behind
+                        Directory.Delete(modDirectory, true);
+                        return (false, $"Required file '{file}' not found in the mod zip. The mod is not compliant and cannot be installed via MogulManager. Please contact the mod author.", null);
+                    }
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(destinationFile)!);
+                    File.Copy(sourceFile, destinationFile, true);
+                }
+
+                return (true, "Mod installed successfully.", newMod);
             }
-
-            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
-            Mod newMod = Mod.LoadFromJson(Path.Combine(tempExtractPath, "mod.json")).Result;
-            //serviceHandler.AddMod(newMod);
-
-            return (true, "Mod installed successfully.");
+            finally
+            {
+                if (Directory.Exists(tempExtractPath))
+                {
+                    try
+                    {
+                        Directory.Delete(tempExtractPath, recursive: true);
+                    }
+                    catch
+                    {
+                        // Ignore temp cleanup failures (e.g., locked temp files) so they don't mask real errors
+                    }
+                }
+            }
         }
     }
 }

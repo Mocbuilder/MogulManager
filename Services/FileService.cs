@@ -66,7 +66,15 @@ namespace MogulManager.Services
                 UseShellExecute = false,
                 WindowStyle = ProcessWindowStyle.Hidden   // if possible to start hidden, otherwise user has to do it himself
             };
+            //star the process and close it again after 15 seconds, so that BepInEx can create the necessary files and folders
             Process.Start(startInfo);
+            Task.Delay(15000).ContinueWith(t =>
+            {
+                foreach (var process in Process.GetProcessesByName("MineMogul"))
+                {
+                    process.Kill();
+                }
+            });
         }
 
         public static async Task<List<Mod>> LoadMods(string gameDirectory)

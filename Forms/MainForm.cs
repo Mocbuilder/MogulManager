@@ -35,6 +35,8 @@ namespace MogulManager
         public void UpdateModList(List<Mod> mods)
         {
             _mods = new BindingList<Mod>(mods);
+            dataGridViewMods.DataSource = null;
+            dataGridViewMods.DataSource = _mods;
             dataGridViewMods.Refresh();
         }
 
@@ -121,6 +123,9 @@ namespace MogulManager
                 if (!mod.IsCompliant)
                 {
                     MessageBox.Show($"The mod '{mod.Name}' is not compliant and cannot be disabled.", "Mod Compliance Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    dataGridViewMods.CellValueChanged -= dataGridViewMods_CellValueChanged; // Temporarily unsubscribe to avoid recursion
+                    dataGridViewMods.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = !mod.IsEnabled;
+                    dataGridViewMods.CellValueChanged += dataGridViewMods_CellValueChanged;
                     return;
                 }
 

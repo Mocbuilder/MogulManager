@@ -40,4 +40,22 @@
     </EmbeddedResource>
   </ItemGroup>
 
+<Target Name="PackExampleModZip" AfterTargets="Build">
+	<PropertyGroup>
+		<ExamplesDir>$(ProjectDir)Examples</ExamplesDir>
+		<ExampleModDir>$(ExamplesDir)\ExampleMod</ExampleModDir>
+		<OutputZip>$(ExamplesDir)\ExampleMod.zip</OutputZip>
+	</PropertyGroup>
+	<MakeDir Directories="$(ExampleModDir)" />
+
+	<ItemGroup>
+		<OldZips Include="$(ExamplesDir)\*.zip;$(ExampleModDir)\*.zip" />
+	</ItemGroup>
+	<Delete Files="@(OldZips)" />
+
+	<ZipDirectory SourceDirectory="$(ExampleModDir)"
+				  DestinationFile="$(OutputZip)"
+				  Overwrite="true" />
+</Target>
+
 </Project>

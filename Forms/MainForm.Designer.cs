@@ -31,16 +31,15 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             tableLayoutPanel_main = new TableLayoutPanel();
             panel_footer1 = new Panel();
-            iconButton_install = new MogulManager.Forms.Controls.IconButton();
             panel_footer2 = new Panel();
             panel1 = new Panel();
-            iconButton_installMod = new MogulManager.Forms.Controls.IconButton();
+            button_installMod = new MogulManager.Forms.Controls.IconButton();
             dataGridViewMods = new DataGridView();
             Select = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
             tableLayoutPanel_main.SuspendLayout();
-            panel_footer1.SuspendLayout();
+            panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
             SuspendLayout();
             // 
@@ -67,29 +66,11 @@
             // panel_footer1
             // 
             panel_footer1.BackColor = Color.FromArgb(38, 38, 38);
-            panel_footer1.Controls.Add(iconButton_install);
             panel_footer1.Dock = DockStyle.Fill;
             panel_footer1.Location = new Point(3, 322);
             panel_footer1.Name = "panel_footer1";
             panel_footer1.Size = new Size(528, 132);
             panel_footer1.TabIndex = 0;
-            // 
-            // iconButton_install
-            // 
-            iconButton_install.BackColor = Color.FromArgb(48, 48, 48);
-            iconButton_install.ButtonText = "";
-            iconButton_install.ForeColor = Color.White;
-            iconButton_install.HoverBackColor = Color.FromArgb(58, 58, 58);
-            iconButton_install.Icon = null;
-            iconButton_install.Location = new Point(9, 3);
-            iconButton_install.Name = "iconButton_install";
-            iconButton_install.NormalBackColor = Color.FromArgb(48, 48, 48);
-            iconButton_install.Padding = new Padding(12, 0, 12, 0);
-            iconButton_install.PressedBackColor = Color.FromArgb(65, 65, 65);
-            iconButton_install.Size = new Size(203, 57);
-            iconButton_install.TabIndex = 0;
-            iconButton_install.TextColor = Color.White;
-            iconButton_install.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             // 
             // panel_footer2
             // 
@@ -103,30 +84,32 @@
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(38, 38, 38);
-            panel1.Controls.Add(iconButton_installMod);
+            panel1.Controls.Add(button_installMod);
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(537, 3);
             panel1.Name = "panel1";
             panel1.Size = new Size(224, 313);
             panel1.TabIndex = 2;
             // 
-            // iconButton_installMod
+            // button_installMod
             // 
-            iconButton_installMod.BackColor = Color.FromArgb(48, 48, 48);
-            iconButton_installMod.ButtonText = "Install Mod";
-            iconButton_installMod.ForeColor = Color.White;
-            iconButton_installMod.HoverBackColor = Color.FromArgb(58, 58, 58);
-            iconButton_installMod.Icon = Properties.Resources.lucide_plus_white;
-            iconButton_installMod.Location = new Point(44, 9);
-            iconButton_installMod.Name = "iconButton_installMod";
-            iconButton_installMod.NormalBackColor = Color.FromArgb(48, 48, 48);
-            iconButton_installMod.Padding = new Padding(12, 0, 12, 0);
-            iconButton_installMod.PressedBackColor = Color.FromArgb(65, 65, 65);
-            iconButton_installMod.Size = new Size(137, 58);
-            iconButton_installMod.TabIndex = 0;
-            iconButton_installMod.TextColor = Color.White;
-            iconButton_installMod.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            iconButton_installMod.Click += iconButton_installMod_Click;
+            button_installMod.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            button_installMod.AutoSize = true;
+            button_installMod.BackColor = Color.FromArgb(48, 48, 48);
+            button_installMod.ButtonText = "Install Mod";
+            button_installMod.ForeColor = Color.White;
+            button_installMod.HoverBackColor = Color.FromArgb(58, 58, 58);
+            button_installMod.Icon = Properties.Resources.lucide_plus_white;
+            button_installMod.Location = new Point(44, 9);
+            button_installMod.Name = "button_installMod";
+            button_installMod.NormalBackColor = Color.FromArgb(48, 48, 48);
+            button_installMod.Padding = new Padding(12, 0, 12, 0);
+            button_installMod.PressedBackColor = Color.FromArgb(65, 65, 65);
+            button_installMod.Size = new Size(137, 58);
+            button_installMod.TabIndex = 0;
+            button_installMod.TextColor = Color.White;
+            button_installMod.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            button_installMod.Click += iconButton_installMod_Click;
             // 
             // dataGridViewMods
             // 
@@ -179,7 +162,8 @@
             FormClosed += MainForm_FormClosed;
             Load += MainForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);
-            panel_footer1.ResumeLayout(false);
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).EndInit();
             ResumeLayout(false);
         }
@@ -194,6 +178,6 @@
         private DataGridViewCheckBoxColumn Select;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn Mod;
-        private Forms.Controls.IconButton iconButton_installMod;
+        private Forms.Controls.IconButton button_installMod;
     }
 }

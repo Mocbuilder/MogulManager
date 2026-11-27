@@ -64,7 +64,7 @@ namespace MogulManager.Services
                 FileName = Path.Combine(gameDirectory, "MineMogul.exe"),
                 WorkingDirectory = gameDirectory,
                 UseShellExecute = false,
-                WindowStyle = ProcessWindowStyle.Normal    // if possible to start hidden, otherwise user has to do it himself
+                WindowStyle = ProcessWindowStyle.Hidden   // if possible to start hidden, otherwise user has to do it himself
             };
             Process.Start(startInfo);
         }

@@ -69,13 +69,37 @@ namespace MogulManager.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap lucide_trash_white
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("lucide_trash_white", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap folder_white {
             get {
                 object obj = ResourceManager.GetObject("folder_white", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap refresh_cw_white
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("refresh_cw_white", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

@@ -49,5 +49,12 @@ namespace MogulManager.Services
             MainForm.UpdateModList(Mods);
             ConfigurationService.SaveConfiguration(this);
         }
+
+        public void DeleteMod(Mod mod)
+        {
+            Mods.Remove(mod);
+            MainForm.UpdateModList(Mods);
+            ConfigurationService.SaveConfiguration(this);
+        }
     }
 }

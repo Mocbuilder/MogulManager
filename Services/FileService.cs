@@ -308,5 +308,21 @@ namespace MogulManager.Services
                 }
             }
         }
+
+        public static async Task<(bool success, string message)> DeleteMod(Mod mod, ServiceHandler serviceHandler)
+        {
+            try
+            {
+                string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+                string modDirectory = Path.Combine(pluginsDirectory, mod.Name);
+                Directory.Delete(modDirectory, true);
+
+                return (true, "Mod deleted successfully.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Failed to delete mod: {ex.Message}");
+            }
+        }
     }
 }

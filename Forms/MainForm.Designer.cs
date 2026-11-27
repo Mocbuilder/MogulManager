@@ -7,7 +7,7 @@
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
+        /// <summary>a
         ///  Clean up any resources being used.
         /// </summary>
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
@@ -31,8 +31,12 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             tableLayoutPanel_main = new TableLayoutPanel();
             panel_footer1 = new Panel();
+            tableLayoutPanel_footer = new TableLayoutPanel();
+            iconButton_deleteMod = new MogulManager.Forms.Controls.IconButton();
+            iconButton_refresh = new MogulManager.Forms.Controls.IconButton();
             panel_footer2 = new Panel();
-            panel1 = new Panel();
+            panel_sidebar = new Panel();
+            tableLayoutPanel_sidebar = new TableLayoutPanel();
             button_installMod = new MogulManager.Forms.Controls.IconButton();
             dataGridViewMods = new DataGridView();
             Select = new DataGridViewCheckBoxColumn();
@@ -40,7 +44,10 @@
             Mod = new DataGridViewTextBoxColumn();
             openFileDialog1 = new OpenFileDialog();
             tableLayoutPanel_main.SuspendLayout();
-            panel1.SuspendLayout();
+            panel_footer1.SuspendLayout();
+            tableLayoutPanel_footer.SuspendLayout();
+            panel_sidebar.SuspendLayout();
+            tableLayoutPanel_sidebar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
             SuspendLayout();
             // 
@@ -48,11 +55,11 @@
             // 
             tableLayoutPanel_main.BackColor = Color.FromArgb(32, 32, 32);
             tableLayoutPanel_main.ColumnCount = 2;
-            tableLayoutPanel_main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70F));
-            tableLayoutPanel_main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+            tableLayoutPanel_main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 72F));
+            tableLayoutPanel_main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 28F));
             tableLayoutPanel_main.Controls.Add(panel_footer1, 0, 1);
             tableLayoutPanel_main.Controls.Add(panel_footer2, 1, 1);
-            tableLayoutPanel_main.Controls.Add(panel1, 1, 0);
+            tableLayoutPanel_main.Controls.Add(panel_sidebar, 1, 0);
             tableLayoutPanel_main.Controls.Add(dataGridViewMods, 0, 0);
             tableLayoutPanel_main.Dock = DockStyle.Fill;
             tableLayoutPanel_main.Location = new Point(0, 0);
@@ -61,52 +68,132 @@
             tableLayoutPanel_main.RowCount = 2;
             tableLayoutPanel_main.RowStyles.Add(new RowStyle(SizeType.Percent, 70F));
             tableLayoutPanel_main.RowStyles.Add(new RowStyle(SizeType.Percent, 30F));
-            tableLayoutPanel_main.Size = new Size(764, 457);
+            tableLayoutPanel_main.Size = new Size(819, 457);
             tableLayoutPanel_main.TabIndex = 0;
             // 
             // panel_footer1
             // 
             panel_footer1.BackColor = Color.FromArgb(38, 38, 38);
+            panel_footer1.Controls.Add(tableLayoutPanel_footer);
             panel_footer1.Dock = DockStyle.Fill;
             panel_footer1.Location = new Point(3, 322);
             panel_footer1.Name = "panel_footer1";
-            panel_footer1.Size = new Size(528, 132);
+            panel_footer1.Size = new Size(583, 132);
             panel_footer1.TabIndex = 0;
+            // 
+            // tableLayoutPanel_footer
+            // 
+            tableLayoutPanel_footer.ColumnCount = 2;
+            tableLayoutPanel_footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel_footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel_footer.Controls.Add(iconButton_deleteMod, 1, 0);
+            tableLayoutPanel_footer.Controls.Add(iconButton_refresh, 0, 0);
+            tableLayoutPanel_footer.Dock = DockStyle.Fill;
+            tableLayoutPanel_footer.Location = new Point(0, 0);
+            tableLayoutPanel_footer.Name = "tableLayoutPanel_footer";
+            tableLayoutPanel_footer.RowCount = 1;
+            tableLayoutPanel_footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanel_footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+            tableLayoutPanel_footer.Size = new Size(583, 132);
+            tableLayoutPanel_footer.TabIndex = 2;
+            // 
+            // iconButton_deleteMod
+            // 
+            iconButton_deleteMod.AutoSize = true;
+            iconButton_deleteMod.BackColor = Color.FromArgb(48, 48, 48);
+            iconButton_deleteMod.ButtonText = "";
+            iconButton_deleteMod.Dock = DockStyle.Fill;
+            iconButton_deleteMod.ForeColor = Color.White;
+            iconButton_deleteMod.HoverBackColor = Color.FromArgb(58, 58, 58);
+            iconButton_deleteMod.Icon = Properties.Resources.lucide_trash_white;
+            iconButton_deleteMod.IconSize = 60;
+            iconButton_deleteMod.IconTextSpacing = 0;
+            iconButton_deleteMod.Location = new Point(381, 35);
+            iconButton_deleteMod.Margin = new Padding(90, 35, 90, 35);
+            iconButton_deleteMod.Name = "iconButton_deleteMod";
+            iconButton_deleteMod.NormalBackColor = Color.FromArgb(48, 48, 48);
+            iconButton_deleteMod.Padding = new Padding(12, 0, 12, 0);
+            iconButton_deleteMod.PressedBackColor = Color.FromArgb(65, 65, 65);
+            iconButton_deleteMod.Size = new Size(112, 62);
+            iconButton_deleteMod.TabIndex = 1;
+            iconButton_deleteMod.TextColor = Color.White;
+            iconButton_deleteMod.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            iconButton_deleteMod.Click += iconButton_deleteMod_Click;
+            // 
+            // iconButton_refresh
+            // 
+            iconButton_refresh.AutoSize = true;
+            iconButton_refresh.BackColor = Color.FromArgb(48, 48, 48);
+            iconButton_refresh.ButtonText = "";
+            iconButton_refresh.Dock = DockStyle.Fill;
+            iconButton_refresh.ForeColor = Color.White;
+            iconButton_refresh.HoverBackColor = Color.FromArgb(58, 58, 58);
+            iconButton_refresh.Icon = Properties.Resources.refresh_cw_white;
+            iconButton_refresh.IconSize = 60;
+            iconButton_refresh.IconTextSpacing = 0;
+            iconButton_refresh.Location = new Point(90, 35);
+            iconButton_refresh.Margin = new Padding(90, 35, 90, 35);
+            iconButton_refresh.Name = "iconButton_refresh";
+            iconButton_refresh.NormalBackColor = Color.FromArgb(48, 48, 48);
+            iconButton_refresh.Padding = new Padding(12, 0, 12, 0);
+            iconButton_refresh.PressedBackColor = Color.FromArgb(65, 65, 65);
+            iconButton_refresh.Size = new Size(111, 62);
+            iconButton_refresh.TabIndex = 0;
+            iconButton_refresh.TextColor = Color.White;
+            iconButton_refresh.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            iconButton_refresh.Click += iconButton_refresh_Click;
             // 
             // panel_footer2
             // 
             panel_footer2.BackColor = Color.FromArgb(38, 38, 38);
             panel_footer2.Dock = DockStyle.Fill;
-            panel_footer2.Location = new Point(537, 322);
+            panel_footer2.Location = new Point(592, 322);
             panel_footer2.Name = "panel_footer2";
             panel_footer2.Size = new Size(224, 132);
             panel_footer2.TabIndex = 1;
             // 
-            // panel1
+            // panel_sidebar
             // 
-            panel1.BackColor = Color.FromArgb(38, 38, 38);
-            panel1.Controls.Add(button_installMod);
-            panel1.Dock = DockStyle.Fill;
-            panel1.Location = new Point(537, 3);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(224, 313);
-            panel1.TabIndex = 2;
+            panel_sidebar.BackColor = Color.FromArgb(38, 38, 38);
+            panel_sidebar.Controls.Add(tableLayoutPanel_sidebar);
+            panel_sidebar.Dock = DockStyle.Fill;
+            panel_sidebar.Location = new Point(592, 3);
+            panel_sidebar.Name = "panel_sidebar";
+            panel_sidebar.Size = new Size(224, 313);
+            panel_sidebar.TabIndex = 2;
+            // 
+            // tableLayoutPanel_sidebar
+            // 
+            tableLayoutPanel_sidebar.ColumnCount = 1;
+            tableLayoutPanel_sidebar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanel_sidebar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
+            tableLayoutPanel_sidebar.Controls.Add(button_installMod, 0, 0);
+            tableLayoutPanel_sidebar.Dock = DockStyle.Fill;
+            tableLayoutPanel_sidebar.Location = new Point(0, 0);
+            tableLayoutPanel_sidebar.Name = "tableLayoutPanel_sidebar";
+            tableLayoutPanel_sidebar.RowCount = 3;
+            tableLayoutPanel_sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
+            tableLayoutPanel_sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
+            tableLayoutPanel_sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
+            tableLayoutPanel_sidebar.Size = new Size(224, 313);
+            tableLayoutPanel_sidebar.TabIndex = 1;
             // 
             // button_installMod
             // 
-            button_installMod.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             button_installMod.AutoSize = true;
             button_installMod.BackColor = Color.FromArgb(48, 48, 48);
             button_installMod.ButtonText = "Install Mod";
+            button_installMod.Dock = DockStyle.Fill;
             button_installMod.ForeColor = Color.White;
             button_installMod.HoverBackColor = Color.FromArgb(58, 58, 58);
             button_installMod.Icon = Properties.Resources.lucide_plus_white;
-            button_installMod.Location = new Point(44, 9);
+            button_installMod.Location = new Point(10, 40);
+            button_installMod.Margin = new Padding(10, 40, 10, 40);
             button_installMod.Name = "button_installMod";
             button_installMod.NormalBackColor = Color.FromArgb(48, 48, 48);
             button_installMod.Padding = new Padding(12, 0, 12, 0);
             button_installMod.PressedBackColor = Color.FromArgb(65, 65, 65);
-            button_installMod.Size = new Size(137, 58);
+            button_installMod.Size = new Size(204, 24);
             button_installMod.TabIndex = 0;
             button_installMod.TextColor = Color.White;
             button_installMod.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
@@ -131,7 +218,7 @@
             dataGridViewMods.Dock = DockStyle.Fill;
             dataGridViewMods.Location = new Point(3, 3);
             dataGridViewMods.Name = "dataGridViewMods";
-            dataGridViewMods.Size = new Size(528, 313);
+            dataGridViewMods.Size = new Size(583, 313);
             dataGridViewMods.TabIndex = 3;
             // 
             // Select
@@ -158,17 +245,20 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(32, 32, 32);
-            ClientSize = new Size(764, 457);
+            ClientSize = new Size(819, 457);
             Controls.Add(tableLayoutPanel_main);
             Margin = new Padding(2);
             Name = "MainForm";
             Text = "MainForm";
-            WindowState = FormWindowState.Maximized;
             FormClosed += MainForm_FormClosed;
             Load += MainForm_Load;
             tableLayoutPanel_main.ResumeLayout(false);
-            panel1.ResumeLayout(false);
-            panel1.PerformLayout();
+            panel_footer1.ResumeLayout(false);
+            tableLayoutPanel_footer.ResumeLayout(false);
+            tableLayoutPanel_footer.PerformLayout();
+            panel_sidebar.ResumeLayout(false);
+            tableLayoutPanel_sidebar.ResumeLayout(false);
+            tableLayoutPanel_sidebar.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).EndInit();
             ResumeLayout(false);
         }
@@ -178,12 +268,16 @@
         private TableLayoutPanel tableLayoutPanel_main;
         private Panel panel_footer1;
         private Panel panel_footer2;
-        private Panel panel1;
+        private Panel panel_sidebar;
         private DataGridView dataGridViewMods;
         private DataGridViewCheckBoxColumn Select;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn Mod;
         private Forms.Controls.IconButton button_installMod;
         private OpenFileDialog openFileDialog1;
+        private Forms.Controls.IconButton iconButton_refresh;
+        private Forms.Controls.IconButton iconButton_deleteMod;
+        private TableLayoutPanel tableLayoutPanel_footer;
+        private TableLayoutPanel tableLayoutPanel_sidebar;
     }
 }

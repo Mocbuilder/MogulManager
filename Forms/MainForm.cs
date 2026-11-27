@@ -184,5 +184,45 @@ namespace MogulManager
                 button_installMod.Enabled = true;
             }
         }
+
+        private void iconButton_refresh_Click(object sender, EventArgs e)
+        {
+            UpdateModList(_serviceHandler.Mods);
+        }
+
+        private async void iconButton_deleteMod_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Are you sure you want to delete the selected mods?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (result == DialogResult.Yes)
+            {
+                button_installMod.Enabled = false;
+
+                try
+                {
+                    List<Mod> selectedMods = GetSelectedMods();
+
+                    foreach (var mod in selectedMods)
+                    {
+
+                        (bool success, string message) = await FileService.DeleteMod(mod, _serviceHandler);
+                        if (!success)
+                        {
+                            throw new Exception(message);
+                        }
+
+                        _serviceHandler.DeleteMod(mod);
+                        UpdateModList(_serviceHandler.Mods);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to delete mod: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    button_installMod.Enabled = true;
+                }
+            }
+        }
     }
 }

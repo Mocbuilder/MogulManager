@@ -10,6 +10,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Models\Mod\**" />
+    <EmbeddedResource Remove="Models\Mod\**" />
+    <None Remove="Models\Mod\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="appsettings.json" />
   </ItemGroup>
 
@@ -24,7 +30,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\Mod\" />
     <Folder Include="Resources\" />
   </ItemGroup>
 
@@ -53,9 +58,7 @@
 	</ItemGroup>
 	<Delete Files="@(OldZips)" />
 
-	<ZipDirectory SourceDirectory="$(ExampleModDir)"
-				  DestinationFile="$(OutputZip)"
-				  Overwrite="true" />
+	<ZipDirectory SourceDirectory="$(ExampleModDir)" DestinationFile="$(OutputZip)" Overwrite="true" />
 </Target>
 
 </Project>

@@ -271,6 +271,12 @@ namespace MogulManager.Services
                     return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.", null);
                 }
 
+                (bool success, List<string> conflictingMods) result = await Mod.IsModCompatible(modJsonPath, serviceHandler).ConfigureAwait(false);
+                if (!result.success)
+                {
+                    return (false, $"The mod is not compatible with one or more installed mods: {string.Join(", ", result.conflictingMods)}", null);
+                }
+
                 string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
                 Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
 
@@ -324,5 +330,7 @@ namespace MogulManager.Services
                 return (false, $"Failed to delete mod: {ex.Message}");
             }
         }
+
+        
     }
 }

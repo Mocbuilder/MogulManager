@@ -172,7 +172,7 @@ namespace MogulManager
                     throw new Exception(message);
                 }
 
-                _serviceHandler.AddMod(newMod);
+                await _serviceHandler.AddMod(newMod);
                 UpdateModList(_serviceHandler.Mods);
             }
             catch (Exception ex)
@@ -210,7 +210,7 @@ namespace MogulManager
                             throw new Exception(message);
                         }
 
-                        _serviceHandler.DeleteMod(mod);
+                        await _serviceHandler.DeleteMod(mod);
                         UpdateModList(_serviceHandler.Mods);
                     }
                 }

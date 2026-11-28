@@ -1,4 +1,5 @@
 ﻿
+using MogulManager.Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -120,8 +121,7 @@ namespace MogulManager.Models
             string jsonContent = await File.ReadAllTextAsync(jsonFilePath);
 
             return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent)
-                ?? throw new Exception(
-                    $"Deserialization of Mod Information from JSON failed. JSON-File: {jsonFilePath}");
+                ?? throw new Exception($"Deserialization of Mod Information from JSON failed. JSON-File: {jsonFilePath}");
         }
 
         public static async Task<Mod> LoadDefaultInfo(string modDirectory)
@@ -137,6 +137,38 @@ namespace MogulManager.Models
                 new List<string>(),
                 new List<string>()
             );
+        }
+
+        public static async Task<(bool success, List<string> conflictingMods)> IsModCompatible(string modJsonPath, ServiceHandler serviceHandler)
+        {
+            try
+            {
+                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
+                // Check for conflicts with other installed mods
+                List<string> conflictingMods = new List<string>();
+                foreach (var installedMod in serviceHandler.Mods)
+                {
+                    if (newMod.Conflicts.Contains(installedMod.Name))
+                    {
+                        conflictingMods.Add(installedMod.Name);
+                    }
+
+                    if (installedMod.Conflicts.Contains(newMod.Name) && !conflictingMods.Contains(installedMod.Name))
+                    {
+                        conflictingMods.Add(installedMod.Name);
+                    }
+                }
+                if (conflictingMods.Count > 0)
+                {
+                    return (false, conflictingMods);
+                }
+
+                return (true, conflictingMods);
+            }
+            catch (Exception ex)
+            {
+                return (false, new List<string>());
+            }
         }
     }
 }

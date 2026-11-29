@@ -120,10 +120,21 @@ namespace MogulManager.Services
             return mods;
         }
 
-        public static void DisableMod(string gameDirectory, Mod mod)
-        {
-            string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
-            string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
+        public static async Task<bool> DisableMod(ServiceHandler serviceHandler, Mod mod)
+        {   
+            (bool success, List<string> conflictingMods) dependencyResult = await Mod.DoesModHaveDependenciesReversed(Mod.GetModJsonPath(serviceHandler, mod), serviceHandler);
+            if (!dependencyResult.success)
+            {
+                string message = $"There are mods that depend on {mod.Name}. If you proceed, these mods will also be disabled: {string.Join(",\n", dependencyResult.conflictingMods)}";
+                DialogResult result = MessageBox.Show(message, "Cannot Disable Mod", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+                if(result != DialogResult.OK)
+                {
+                    return false;
+                }
+            }
+            
+            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+            string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
 
             string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
@@ -170,12 +181,14 @@ namespace MogulManager.Services
             File.WriteAllText(modJsonPath, node.ToJsonString(_jsonWriteOptions));
 
             mod.IsEnabled = false;
+
+            return true;
         }
 
-        public static void EnableMod(string gameDirectory, Mod mod)
+        public static async Task EnableMod(ServiceHandler serviceHandler, Mod mod)
         {
-            string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
-            string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
+            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+            string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
 
             string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
@@ -271,10 +284,16 @@ namespace MogulManager.Services
                     return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.", null);
                 }
 
-                (bool success, List<string> conflictingMods) result = await Mod.IsModCompatible(modJsonPath, serviceHandler).ConfigureAwait(false);
-                if (!result.success)
+                (bool success, List<string> conflictingMods) resultCompatible = await Mod.IsModCompatible(modJsonPath, serviceHandler).ConfigureAwait(false);
+                if (!resultCompatible.success)
                 {
-                    return (false, $"The mod is not compatible with one or more installed mods: {string.Join(", ", result.conflictingMods)}", null);
+                    return (false, $"The mod is not compatible with one or more installed mods: {string.Join(",\n", resultCompatible.conflictingMods)}", null);
+                }
+
+                (bool success, List<string> dependenencyMods) resultDependencies = await Mod.DoesModHaveDependencies(modJsonPath, serviceHandler).ConfigureAwait(false);
+                if (!resultDependencies.success)
+                {
+                    return (false, $"The mod requires the following dependencies to be installed: \n{string.Join(",\n", resultDependencies.dependenencyMods)}", null);
                 }
 
                 string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");

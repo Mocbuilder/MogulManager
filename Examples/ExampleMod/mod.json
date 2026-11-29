@@ -12,9 +12,7 @@
     "mod.json"
   ],
   "Dependencies": [
-    "Exact Name of another mod (must match the other mods 'Name' field')"
   ],
   "Conflicts": [
-    "Exact Name of another mod (must match the other mods 'Name' field')"
   ]
 }

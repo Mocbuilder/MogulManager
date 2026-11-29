@@ -37,7 +37,11 @@ namespace MogulManager.Services
 
             await File.WriteAllTextAsync(
                 path,
-                config.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
+                config.ToJsonString(new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
+                })
             );
         }
     }

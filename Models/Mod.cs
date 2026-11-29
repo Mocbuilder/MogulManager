@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 
 namespace MogulManager.Models
 {
+    [System.Text.Json.Serialization.JsonSerializable(typeof(Mod))]
+    internal partial class ModJsonContext : System.Text.Json.Serialization.JsonSerializerContext { }
+
     public class Mod : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -120,7 +123,7 @@ namespace MogulManager.Models
         {
             string jsonContent = await File.ReadAllTextAsync(jsonFilePath);
 
-            return System.Text.Json.JsonSerializer.Deserialize<Mod>(jsonContent)
+            return System.Text.Json.JsonSerializer.Deserialize(jsonContent, ModJsonContext.Default.Mod)
                 ?? throw new Exception($"Deserialization of Mod Information from JSON failed. JSON-File: {jsonFilePath}");
         }
 
@@ -169,6 +172,67 @@ namespace MogulManager.Models
             {
                 return (false, new List<string>());
             }
+        }
+
+        public static async Task<(bool success, List<string> conflictingMods)> DoesModHaveDependencies(string modJsonPath, ServiceHandler serviceHandler)
+        {
+            try
+            {
+                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
+                List<string> missingDependencies = new List<string>();
+                foreach (string requiredMod in newMod.Dependencies)
+                {
+                    if (!serviceHandler.Mods.Any(m => m.Name == requiredMod))
+                    {
+                        missingDependencies.Add(requiredMod);
+                    }
+                }
+                if (missingDependencies.Count > 0)
+                {
+                    return (false, missingDependencies);
+                }
+
+                return (true, missingDependencies);
+            }
+            catch
+            {
+                return (false, new List<string>());
+            }
+        }
+
+        public static async Task<(bool success, List<string> conflictingMods)> DoesModHaveDependenciesReversed(string modJsonPath, ServiceHandler serviceHandler)
+        {
+            try
+            {
+                Mod targetMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
+                List<string> subMods = new List<string>();
+                foreach (Mod subMod in serviceHandler.Mods)
+                {
+                    if (subMod.Dependencies.Contains(targetMod.Name))
+                    {
+                        subMods.Add(subMod.Name);
+                    }
+                }
+                if (subMods.Count > 0)
+                {
+                    return (false, subMods);
+                }
+
+                return (true, subMods);
+            }
+            catch
+            {
+                return (false, new List<string>());
+            }
+        }
+
+        public static string GetModJsonPath(ServiceHandler serviceHandler, Mod mod)
+        {
+            if (!mod.IsCompliant)
+            {
+                throw new InvalidOperationException($"Mod '{mod.Name}' is not compliant, therefore no mod.json path can be determined.");
+            }
+            return Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name, "mod.json");
         }
     }
 }

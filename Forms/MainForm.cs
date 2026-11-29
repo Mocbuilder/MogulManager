@@ -109,7 +109,7 @@ namespace MogulManager
             }
         }
 
-        private void dataGridViewMods_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
+        private async void dataGridViewMods_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
@@ -132,11 +132,16 @@ namespace MogulManager
                 //ServiceHandler's Mod Instance is already updated because of the BindingList, so we can just call the FileService to actually enable/disable the mod
                 if (mod.IsEnabled)
                 {
-                    FileService.EnableMod(_serviceHandler.GameDirectory, mod);
+                    await FileService.EnableMod(_serviceHandler, mod);
                 }
                 else
                 {
-                    FileService.DisableMod(_serviceHandler.GameDirectory, mod);
+                    if(!await FileService.DisableMod(_serviceHandler, mod))
+                    {
+                        dataGridViewMods.CellValueChanged -= dataGridViewMods_CellValueChanged; // Temporarily unsubscribe to avoid recursion
+                        dataGridViewMods.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = !mod.IsEnabled;
+                        dataGridViewMods.CellValueChanged += dataGridViewMods_CellValueChanged;
+                    }
                 }
             }
         }

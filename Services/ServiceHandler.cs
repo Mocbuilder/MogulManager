@@ -39,21 +39,21 @@ namespace MogulManager.Services
         public async Task AddMods(List<Mod> mods)
         {
             Mods.AddRange(mods);
-            MainForm.UpdateModList(Mods);
+            await MainForm.UpdateModList();
             await ConfigurationService.SaveConfiguration(this);
         }
 
         public async Task AddMod(Mod mod)
         {
             Mods.Add(mod);
-            MainForm.UpdateModList(Mods);
+            await MainForm.UpdateModList();
             await ConfigurationService.SaveConfiguration(this);
         }
 
         public async Task DeleteMod(Mod mod)
         {
             Mods.Remove(mod);
-            MainForm.UpdateModList(Mods);
+            await MainForm.UpdateModList();
             await ConfigurationService.SaveConfiguration(this);
         }
     }

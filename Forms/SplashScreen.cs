@@ -63,8 +63,7 @@ namespace MogulManager.Forms
 
             // Game directory is valid, proceed with loading mods
             _serviceHandler.Mods = await LoadMods(gameDirectory);
-            _serviceHandler.MainForm.UpdateModList(_serviceHandler.Mods); //Has to be done because MainForm has to initialise in ServiceHandler before the mods are able to be loaded
-            _serviceHandler.MainForm.
+            await _serviceHandler.MainForm.UpdateModList(); //Has to be done because MainForm has to initialise in ServiceHandler before the mods are able to be loaded
             _serviceHandler.MainForm.Show();
             this.Hide();
         }

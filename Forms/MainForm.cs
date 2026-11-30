@@ -32,9 +32,10 @@ namespace MogulManager
                 .ToList()!;
         }
 
-        public void UpdateModList(List<Mod> mods)
+        public async Task UpdateModList()
         {
-            _mods = new BindingList<Mod>(mods);
+            _serviceHandler.Mods = await FileService.LoadMods(_serviceHandler.GameDirectory);
+            _mods = new BindingList<Mod>(_serviceHandler.Mods);
             dataGridViewMods.DataSource = null;
             dataGridViewMods.DataSource = _mods;
             dataGridViewMods.Refresh();
@@ -178,7 +179,7 @@ namespace MogulManager
                 }
 
                 await _serviceHandler.AddMod(newMod);
-                UpdateModList(_serviceHandler.Mods);
+                await UpdateModList();
             }
             catch (Exception ex)
             {
@@ -190,9 +191,9 @@ namespace MogulManager
             }
         }
 
-        private void iconButton_refresh_Click(object sender, EventArgs e)
+        private async Task iconButton_refresh_Click(object sender, EventArgs e)
         {
-            UpdateModList(_serviceHandler.Mods);
+            await UpdateModList();
         }
 
         private async void iconButton_deleteMod_Click(object sender, EventArgs e)
@@ -216,7 +217,7 @@ namespace MogulManager
                         }
 
                         await _serviceHandler.DeleteMod(mod);
-                        UpdateModList(_serviceHandler.Mods);
+                        await UpdateModList();
                     }
                 }
                 catch (Exception ex)

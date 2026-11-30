@@ -62,4 +62,8 @@
 	<ZipDirectory SourceDirectory="$(ExampleModDir)" DestinationFile="$(OutputZip)" Overwrite="true" />
 </Target>
 
+<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+  <Exec Command="&quot;D:\Inno Setup 6\ISCC.exe&quot; &quot;$(ProjectDir)Installer\MogulManager_Installer_Script.iss&quot;" />
+</Target>
+
 </Project>

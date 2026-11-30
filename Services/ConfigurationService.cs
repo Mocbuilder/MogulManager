@@ -1,24 +1,30 @@
 ﻿using Microsoft.Extensions.Configuration;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Threading.Tasks;
 
 namespace MogulManager.Services
 {
     public class ConfigurationService
     {
+        private static readonly string ConfigDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "MogulManager");
+
+        private static readonly string ConfigPath = Path.Combine(
+            ConfigDirectory,
+            "appsettings.json");
+
         public static async Task<object> GetConfigurationByName(string name)
         {
             IConfigurationRoot config = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json")
+                .AddJsonFile(ConfigPath)
                 .AddEnvironmentVariables()
                 .Build();
 
-            return await Task.FromResult(config.GetSection($"Appsettings:{name}").Get<object>() ?? throw new InvalidOperationException("Configuration item was not found in configuration."));
+            return await Task.FromResult(
+                config.GetSection($"Appsettings:{name}").Get<object>()
+                ?? throw new InvalidOperationException("Configuration item was not found in configuration."));
         }
 
         public static async Task SaveConfiguration(ServiceHandler serviceHandler)
@@ -28,15 +34,15 @@ namespace MogulManager.Services
 
         public static async Task SaveConfigurationByName(string name, object value)
         {
-            string path = "appsettings.json";
+            Directory.CreateDirectory(ConfigDirectory);
 
-            var json = await File.ReadAllTextAsync(path);
+            var json = await File.ReadAllTextAsync(ConfigPath);
             var config = JsonNode.Parse(json)!;
 
             config["Appsettings"]![name] = JsonValue.Create(value);
 
             await File.WriteAllTextAsync(
-                path,
+                ConfigPath,
                 config.ToJsonString(new JsonSerializerOptions
                 {
                     WriteIndented = true,

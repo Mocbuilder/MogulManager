@@ -30,13 +30,9 @@ MogulManager is built with C#, .NET 9, and Windows Forms.
 
 ## Install MogulManager
 
-1. Open this project's **Releases** page on GitHub.
-2. Download the latest MogulManager installer.
-3. Run the installer and follow the prompts.
-4. Once it is finished installing, launch MogulManager from the Start menu or desktop shortcut.
-5. If Windows Defender SmartScreen or another security tool warns about the downloaded application, verify that the download came from this project's official GitHub release before choosing to continue.
-
-MogulManager does not require a system-wide installation. Keep the downloaded executable and its `appsettings.json` file in the same folder if you run a portable build.
+1. Download the latest release from the Github release page.
+2. Run the installer and follow the prompts. The default installation path is `C:\Program Files\MogulManager`.
+3. Launch MogulManager from the Start menu or desktop shortcut.
 
 ## First-Time Setup
 

@@ -122,10 +122,10 @@ namespace MogulManager.Services
 
         public static async Task<bool> DisableMod(ServiceHandler serviceHandler, Mod mod)
         {   
-            (bool success, List<string> conflictingMods) dependencyResult = await Mod.DoesModHaveDependenciesReversed(Mod.GetModJsonPath(serviceHandler, mod), serviceHandler);
+            (bool success, List<string> dependentMods) dependencyResult = await Mod.IsModDependency(Mod.GetModJsonPath(serviceHandler, mod), serviceHandler);
             if (!dependencyResult.success)
             {
-                string message = $"There are mods that depend on {mod.Name}. If you proceed, these mods will also be disabled: {string.Join(",\n", dependencyResult.conflictingMods)}";
+                string message = $"There are mods that depend on {mod.Name}. If you proceed, these mods will also be disabled: {string.Join(",\n", dependencyResult.dependentMods)}";
                 DialogResult result = MessageBox.Show(message, "Cannot Disable Mod", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
                 if(result != DialogResult.OK)
                 {
@@ -284,6 +284,12 @@ namespace MogulManager.Services
                     return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.", null);
                 }
 
+                bool isInstalledResult = await Mod.IsModInstalled(modJsonPath, serviceHandler).ConfigureAwait(false);
+                if (isInstalledResult)
+                {
+                    return (false, $"A mod with the same name is already installed.", null);
+                }
+
                 (bool success, List<string> conflictingMods) resultCompatible = await Mod.IsModCompatible(modJsonPath, serviceHandler).ConfigureAwait(false);
                 if (!resultCompatible.success)
                 {
@@ -338,7 +344,17 @@ namespace MogulManager.Services
         {
             try
             {
-                string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+                string pluginsDirectory;
+
+                if (mod.IsEnabled)
+                {
+                    pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+                }
+                else
+                {
+                    pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "disabledPlugins");
+                }
+
                 string modDirectory = Path.Combine(pluginsDirectory, mod.Name);
                 Directory.Delete(modDirectory, true);
 

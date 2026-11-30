@@ -3,7 +3,7 @@
 ; Non-commercial use only.
 
 #define MyAppName "MogulManager"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.0-beta"
 #define MyAppPublisher "Mocbuilder"
 #define MyAppURL "https://github.com/Mocbuilder/MogulManager"
 #define MyAppExeName "MogulManager.exe"
@@ -21,14 +21,13 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\{#MyAppName}
+DefaultDirName={localappdata}\Programs\{#MyAppName}
+DisableDirPage=yes
+PrivilegesRequired=lowest
 UninstallDisplayIcon={app}\{#MyAppExeName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=C:\Users\nicof\source\repos\MogulManager\LICENSE.txt
-; Uncomment the following line to run in non administrative install mode (install for current user only).
-;PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=C:\Users\nicof\source\repos\MogulManager\Installer
 OutputBaseFilename=MogulManager_Installer
 SetupIconFile=C:\Users\nicof\Pictures\mocbuilder_images\mogulmanager\VERT_MineMogul_Icon.ico
@@ -42,11 +41,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "C:\Users\nicof\source\repos\MogulManager\bin\Release\net9.0-windows\publish\win-x86\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\nicof\source\repos\MogulManager\bin\Release\net9.0-windows\publish\win-x86\appsettings.json"; DestDir: "{app}"; Flags: ignoreversion
+; Application files
+Source: "C:\Users\nicof\source\repos\MogulManager\bin\Release\net9.0-windows\publish\win-x86\MogulManager.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\nicof\source\repos\MogulManager\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\nicof\source\repos\MogulManager\README.md"; DestDir: "{app}"; Flags: ignoreversion
-; NOTE: Don't use "Flags: ignoreversion" on any shared system files.
+
+; Default configuration (only installed if it doesn't exist)
+Source: "C:\Users\nicof\source\repos\MogulManager\bin\Release\net9.0-windows\publish\win-x86\appsettings.json"; DestDir: "{userappdata}\MogulManager"; Flags: onlyifdoesntexist
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

@@ -29,12 +29,15 @@
         private void InitializeComponent()
         {
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             tableLayoutPanel_main = new TableLayoutPanel();
             panel_footer1 = new Panel();
             tableLayoutPanel_footer = new TableLayoutPanel();
             iconButton_deleteMod = new MogulManager.Forms.Controls.IconButton();
             iconButton_refresh = new MogulManager.Forms.Controls.IconButton();
-            panel_footer2 = new Panel();
+            panel_corner = new Panel();
+            tableLayoutPanel_corner = new TableLayoutPanel();
+            label_version = new Label();
             panel_sidebar = new Panel();
             tableLayoutPanel_sidebar = new TableLayoutPanel();
             button_installMod = new MogulManager.Forms.Controls.IconButton();
@@ -46,6 +49,8 @@
             tableLayoutPanel_main.SuspendLayout();
             panel_footer1.SuspendLayout();
             tableLayoutPanel_footer.SuspendLayout();
+            panel_corner.SuspendLayout();
+            tableLayoutPanel_corner.SuspendLayout();
             panel_sidebar.SuspendLayout();
             tableLayoutPanel_sidebar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMods).BeginInit();
@@ -58,7 +63,7 @@
             tableLayoutPanel_main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 72F));
             tableLayoutPanel_main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 28F));
             tableLayoutPanel_main.Controls.Add(panel_footer1, 0, 1);
-            tableLayoutPanel_main.Controls.Add(panel_footer2, 1, 1);
+            tableLayoutPanel_main.Controls.Add(panel_corner, 1, 1);
             tableLayoutPanel_main.Controls.Add(panel_sidebar, 1, 0);
             tableLayoutPanel_main.Controls.Add(dataGridViewMods, 0, 0);
             tableLayoutPanel_main.Dock = DockStyle.Fill;
@@ -143,14 +148,42 @@
             iconButton_refresh.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             iconButton_refresh.Click += iconButton_refresh_Click;
             // 
-            // panel_footer2
+            // panel_corner
             // 
-            panel_footer2.BackColor = Color.FromArgb(38, 38, 38);
-            panel_footer2.Dock = DockStyle.Fill;
-            panel_footer2.Location = new Point(592, 322);
-            panel_footer2.Name = "panel_footer2";
-            panel_footer2.Size = new Size(224, 132);
-            panel_footer2.TabIndex = 1;
+            panel_corner.BackColor = Color.FromArgb(38, 38, 38);
+            panel_corner.Controls.Add(tableLayoutPanel_corner);
+            panel_corner.Dock = DockStyle.Fill;
+            panel_corner.Location = new Point(592, 322);
+            panel_corner.Name = "panel_corner";
+            panel_corner.Size = new Size(224, 132);
+            panel_corner.TabIndex = 1;
+            // 
+            // tableLayoutPanel_corner
+            // 
+            tableLayoutPanel_corner.ColumnCount = 1;
+            tableLayoutPanel_corner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanel_corner.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
+            tableLayoutPanel_corner.Controls.Add(label_version, 0, 1);
+            tableLayoutPanel_corner.Dock = DockStyle.Fill;
+            tableLayoutPanel_corner.Location = new Point(0, 0);
+            tableLayoutPanel_corner.Name = "tableLayoutPanel_corner";
+            tableLayoutPanel_corner.RowCount = 2;
+            tableLayoutPanel_corner.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanel_corner.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanel_corner.Size = new Size(224, 132);
+            tableLayoutPanel_corner.TabIndex = 0;
+            // 
+            // label_version
+            // 
+            label_version.Anchor = AnchorStyles.Bottom;
+            label_version.AutoSize = true;
+            label_version.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            label_version.ForeColor = SystemColors.Control;
+            label_version.Location = new Point(54, 113);
+            label_version.Name = "label_version";
+            label_version.Size = new Size(116, 19);
+            label_version.TabIndex = 0;
+            label_version.Text = "MogulManager v";
             // 
             // panel_sidebar
             // 
@@ -247,6 +280,7 @@
             BackColor = Color.FromArgb(32, 32, 32);
             ClientSize = new Size(819, 457);
             Controls.Add(tableLayoutPanel_main);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(2);
             Name = "MainForm";
             Text = "MainForm";
@@ -256,6 +290,9 @@
             panel_footer1.ResumeLayout(false);
             tableLayoutPanel_footer.ResumeLayout(false);
             tableLayoutPanel_footer.PerformLayout();
+            panel_corner.ResumeLayout(false);
+            tableLayoutPanel_corner.ResumeLayout(false);
+            tableLayoutPanel_corner.PerformLayout();
             panel_sidebar.ResumeLayout(false);
             tableLayoutPanel_sidebar.ResumeLayout(false);
             tableLayoutPanel_sidebar.PerformLayout();
@@ -267,7 +304,7 @@
 
         private TableLayoutPanel tableLayoutPanel_main;
         private Panel panel_footer1;
-        private Panel panel_footer2;
+        private Panel panel_corner;
         private Panel panel_sidebar;
         private DataGridView dataGridViewMods;
         private DataGridViewCheckBoxColumn Select;
@@ -279,5 +316,7 @@
         private Forms.Controls.IconButton iconButton_deleteMod;
         private TableLayoutPanel tableLayoutPanel_footer;
         private TableLayoutPanel tableLayoutPanel_sidebar;
+        private TableLayoutPanel tableLayoutPanel_corner;
+        private Label label_version;
     }
 }

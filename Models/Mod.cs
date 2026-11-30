@@ -200,7 +200,7 @@ namespace MogulManager.Models
             }
         }
 
-        public static async Task<(bool success, List<string> conflictingMods)> DoesModHaveDependenciesReversed(string modJsonPath, ServiceHandler serviceHandler)
+        public static async Task<(bool success, List<string>? dependentMods)> IsModDependency(string modJsonPath, ServiceHandler serviceHandler)
         {
             try
             {
@@ -215,14 +215,14 @@ namespace MogulManager.Models
                 }
                 if (subMods.Count > 0)
                 {
-                    return (false, subMods);
+                    return (true, subMods);
                 }
 
-                return (true, subMods);
+                return (false, null);
             }
             catch
             {
-                return (false, new List<string>());
+                return (false, null);
             }
         }
 
@@ -233,6 +233,24 @@ namespace MogulManager.Models
                 throw new InvalidOperationException($"Mod '{mod.Name}' is not compliant, therefore no mod.json path can be determined.");
             }
             return Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name, "mod.json");
+        }
+
+        public static async Task<bool> IsModInstalled(string modJsonPath, ServiceHandler serviceHandler)
+        {
+            try
+            {
+                Mod targetMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
+                if (serviceHandler.Mods.Any(m => m.Name == targetMod.Name))
+                {
+                    return true;
+                }
+
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

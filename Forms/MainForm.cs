@@ -14,6 +14,8 @@ namespace MogulManager
         {
             InitializeComponent();
 
+            label_version.Text = label_version.Text + Program.MogulManagerVersion;
+
             _serviceHandler = serviceHandler;
             _mods = new BindingList<Mod>(_serviceHandler.Mods);
             dataGridViewMods.DataSource = _mods;
@@ -191,25 +193,48 @@ namespace MogulManager
             }
         }
 
-        private async Task iconButton_refresh_Click(object sender, EventArgs e)
+        private async void iconButton_refresh_Click(object sender, EventArgs e)
         {
             await UpdateModList();
         }
 
         private async void iconButton_deleteMod_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show("Are you sure you want to delete the selected mods?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (result == DialogResult.Yes)
+            List<Mod> selectedMods = GetSelectedMods();
+            Dictionary<Mod, List<string>> modsWithDependencies = new Dictionary<Mod, List<string>>();
+
+            foreach(Mod mod in selectedMods)
+            {
+                if(!mod.IsCompliant)
+                {
+                    MessageBox.Show($"Mod '{mod.Name}' is not compliant and cannot be deleted.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                var resultDependencies = await MogulManager.Models.Mod.IsModDependency(MogulManager.Models.Mod.GetModJsonPath(_serviceHandler, mod).ToString(), _serviceHandler);
+                if (resultDependencies.success)
+                {
+                    modsWithDependencies.Add(mod, resultDependencies.dependentMods);
+                }
+            }
+
+            if (modsWithDependencies.Any())
+            {
+                DialogResult resultDependencies = MessageBox.Show("Some mods that you want to delete have dependencies. Are you sure you want to delete them? \n" + string.Join("\n", modsWithDependencies.Select(kvp => $"- {kvp.Key.Name}: {string.Join(", ", kvp.Value)}")), "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (resultDependencies != DialogResult.Yes)
+                {
+                    return;
+                }
+            }
+
+            DialogResult resultFinalConfirm = MessageBox.Show("Are you sure you want to delete the selected mods?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (resultFinalConfirm == DialogResult.Yes)
             {
                 button_installMod.Enabled = false;
 
                 try
                 {
-                    List<Mod> selectedMods = GetSelectedMods();
-
                     foreach (var mod in selectedMods)
                     {
-
                         (bool success, string message) = await FileService.DeleteMod(mod, _serviceHandler);
                         if (!success)
                         {

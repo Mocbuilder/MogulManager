@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿
+using Microsoft.Extensions.Configuration;
 using System;
+using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -7,9 +9,13 @@ namespace MogulManager.Services
 {
     public class ConfigurationService
     {
+#if DEBUG
+        private static readonly string ConfigDirectory = AppContext.BaseDirectory;
+#else
         private static readonly string ConfigDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "MogulManager");
+#endif
 
         private static readonly string ConfigPath = Path.Combine(
             ConfigDirectory,

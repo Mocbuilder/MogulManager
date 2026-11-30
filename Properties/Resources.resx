@@ -121,6 +121,9 @@
   <data name="lucide_plus_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\lucide_plus_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="refresh_cw_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\refresh_cw_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="folder_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\folder_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -136,7 +139,7 @@
   <data name="rotate_ccw_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\rotate_ccw_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="refresh_cw_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\refresh_cw_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="arrow-right-left_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\arrow-right-left_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

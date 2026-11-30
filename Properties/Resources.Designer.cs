@@ -73,6 +73,18 @@ namespace MogulManager.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap arrow_right_left_white
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("arrow_right_left_white", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap lucide_trash_white
         {
             get

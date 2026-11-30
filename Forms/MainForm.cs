@@ -1,3 +1,4 @@
+using MogulManager.Forms.Popups;
 using MogulManager.Models;
 using MogulManager.Services;
 using System.ComponentModel;
@@ -139,7 +140,7 @@ namespace MogulManager
                 }
                 else
                 {
-                    if(!await FileService.DisableMod(_serviceHandler, mod))
+                    if (!await FileService.DisableMod(_serviceHandler, mod))
                     {
                         dataGridViewMods.CellValueChanged -= dataGridViewMods_CellValueChanged; // Temporarily unsubscribe to avoid recursion
                         dataGridViewMods.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = !mod.IsEnabled;
@@ -203,9 +204,9 @@ namespace MogulManager
             List<Mod> selectedMods = GetSelectedMods();
             Dictionary<Mod, List<string>> modsWithDependencies = new Dictionary<Mod, List<string>>();
 
-            foreach(Mod mod in selectedMods)
+            foreach (Mod mod in selectedMods)
             {
-                if(!mod.IsCompliant)
+                if (!mod.IsCompliant)
                 {
                     MessageBox.Show($"Mod '{mod.Name}' is not compliant and cannot be deleted.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
@@ -253,6 +254,15 @@ namespace MogulManager
                 {
                     button_installMod.Enabled = true;
                 }
+            }
+        }
+
+        private void button_switchGameDirectory_Click(object sender, EventArgs e)
+        {
+            DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Select the Game Directory", "MineMogul executable (MineMogul.exe)|MineMogul.exe", "MineMogul.exe");
+            if (directorySelectionForm.ShowDialog() == DialogResult.OK)
+            {
+                _serviceHandler.GameDirectory = directorySelectionForm.SelectedDirectory;
             }
         }
     }

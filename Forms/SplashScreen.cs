@@ -30,7 +30,7 @@ namespace MogulManager.Forms
 
             // Check config for Game directory
             string gameDirectory = await GetConfigurationByName("GameDirectory") as string ?? throw new Exception("Conversion of a Config Item failed or the object was of an unexpected type");
-            if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory)) // Fixed your directory validation bug (added !)
+            if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory))
             {
                 // Game directory is invalid or not set, prompt user to select it
                 DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Select the Game Directory", "MineMogul executable (MineMogul.exe)|MineMogul.exe", "MineMogul.exe");

@@ -228,7 +228,14 @@ namespace MogulManager.Forms.Controls
                 spacing +
                 label.Width;
 
-            int startX = (ClientSize.Width - totalWidth) / 2;
+            int availableWidth =
+                ClientSize.Width -
+                Padding.Left -
+                Padding.Right;
+
+            int startX =
+                Padding.Left +
+                (availableWidth - totalWidth) / 2;
 
             int iconY =
                 (ClientSize.Height - pictureBox.Height) / 2;
@@ -236,9 +243,7 @@ namespace MogulManager.Forms.Controls
             int labelY =
                 (ClientSize.Height - label.Height) / 2;
 
-            pictureBox.Location = new Point(
-                startX,
-                iconY);
+            pictureBox.Location = new Point(startX, iconY);
 
             label.Location = new Point(
                 startX + pictureBox.Width + spacing,

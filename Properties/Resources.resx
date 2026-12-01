@@ -139,7 +139,7 @@
   <data name="rotate_ccw_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\rotate_ccw_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="arrow-right-left_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
+  <data name="arrow_right_left_white" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\arrow-right-left_white.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

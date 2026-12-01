@@ -153,6 +153,11 @@ namespace MogulManager
         private void MainForm_Load(object sender, EventArgs e)
         {
             InitializeModsDataGridView();
+            MessageBox.Show(
+    $"Switch button icon: {button_switchGameDirectory.Icon != null}\n" +
+    $"Refresh button icon: {iconButton_refresh.Icon != null}\n" +
+    $"Install button icon: {button_installMod.Icon != null}"
+);
         }
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
@@ -257,13 +262,15 @@ namespace MogulManager
             }
         }
 
-        private void button_switchGameDirectory_Click(object sender, EventArgs e)
+        private async void button_switchGameDirectory_Click(object sender, EventArgs e)
         {
             DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Select the Game Directory", "MineMogul executable (MineMogul.exe)|MineMogul.exe", "MineMogul.exe");
             if (directorySelectionForm.ShowDialog() == DialogResult.OK)
             {
                 _serviceHandler.GameDirectory = directorySelectionForm.SelectedDirectory;
             }
+
+            await UpdateModList();
         }
     }
 }

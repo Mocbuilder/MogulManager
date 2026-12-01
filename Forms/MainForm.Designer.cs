@@ -40,13 +40,13 @@
             label_version = new Label();
             panel_sidebar = new Panel();
             tableLayoutPanel_sidebar = new TableLayoutPanel();
+            button_switchGameDirectory = new MogulManager.Forms.Controls.IconButton();
             button_installMod = new MogulManager.Forms.Controls.IconButton();
             dataGridViewMods = new DataGridView();
             Select = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
             openFileDialog1 = new OpenFileDialog();
-            button_switchGameDirectory = new MogulManager.Forms.Controls.IconButton();
             tableLayoutPanel_main.SuspendLayout();
             panel_footer1.SuspendLayout();
             tableLayoutPanel_footer.SuspendLayout();
@@ -201,8 +201,8 @@
             tableLayoutPanel_sidebar.ColumnCount = 1;
             tableLayoutPanel_sidebar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tableLayoutPanel_sidebar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
-            tableLayoutPanel_sidebar.Controls.Add(button_installMod, 0, 0);
             tableLayoutPanel_sidebar.Controls.Add(button_switchGameDirectory, 0, 1);
+            tableLayoutPanel_sidebar.Controls.Add(button_installMod, 0, 0);
             tableLayoutPanel_sidebar.Dock = DockStyle.Fill;
             tableLayoutPanel_sidebar.Location = new Point(0, 0);
             tableLayoutPanel_sidebar.Name = "tableLayoutPanel_sidebar";
@@ -212,6 +212,27 @@
             tableLayoutPanel_sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
             tableLayoutPanel_sidebar.Size = new Size(224, 313);
             tableLayoutPanel_sidebar.TabIndex = 1;
+            // 
+            // button_switchGameDirectory
+            // 
+            button_switchGameDirectory.AutoSize = true;
+            button_switchGameDirectory.BackColor = Color.FromArgb(48, 48, 48);
+            button_switchGameDirectory.ButtonText = "Switch Game Directory";
+            button_switchGameDirectory.Dock = DockStyle.Fill;
+            button_switchGameDirectory.ForeColor = Color.White;
+            button_switchGameDirectory.HoverBackColor = Color.FromArgb(58, 58, 58);
+            button_switchGameDirectory.Icon = Properties.Resources.arrow_right_left_white;
+            button_switchGameDirectory.Location = new Point(10, 40);
+            button_switchGameDirectory.Margin = new Padding(10, 40, 10, 40);
+            button_switchGameDirectory.Name = "button_switchGameDirectory";
+            button_switchGameDirectory.NormalBackColor = Color.FromArgb(48, 48, 48);
+            button_switchGameDirectory.Padding = new Padding(12, 0, 12, 0);
+            button_switchGameDirectory.PressedBackColor = Color.FromArgb(65, 65, 65);
+            button_switchGameDirectory.Size = new Size(204, 24);
+            button_switchGameDirectory.TabIndex = 0;
+            button_switchGameDirectory.TextColor = Color.White;
+            button_switchGameDirectory.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            button_switchGameDirectory.Click += button_switchGameDirectory_Click;
             // 
             // button_installMod
             // 
@@ -274,26 +295,6 @@
             // openFileDialog1
             // 
             openFileDialog1.FileName = "openFileDialog1";
-            // 
-            // button_switchGameDirectory
-            // 
-            button_switchGameDirectory.BackColor = Color.FromArgb(48, 48, 48);
-            button_switchGameDirectory.ButtonText = "Switch Game Directory";
-            button_switchGameDirectory.Dock = DockStyle.Fill;
-            button_switchGameDirectory.ForeColor = Color.White;
-            button_switchGameDirectory.HoverBackColor = Color.FromArgb(58, 58, 58);
-            button_switchGameDirectory.Icon = Properties.Resources.arrow_right_left_white;
-            button_switchGameDirectory.Location = new Point(10, 144);
-            button_switchGameDirectory.Margin = new Padding(10, 40, 10, 40);
-            button_switchGameDirectory.Name = "button_switchGameDirectory";
-            button_switchGameDirectory.NormalBackColor = Color.FromArgb(48, 48, 48);
-            button_switchGameDirectory.Padding = new Padding(12, 0, 12, 0);
-            button_switchGameDirectory.PressedBackColor = Color.FromArgb(65, 65, 65);
-            button_switchGameDirectory.Size = new Size(204, 24);
-            button_switchGameDirectory.TabIndex = 1;
-            button_switchGameDirectory.TextColor = Color.White;
-            button_switchGameDirectory.TextFont = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            button_switchGameDirectory.Click += button_switchGameDirectory_Click;
             // 
             // MainForm
             // 

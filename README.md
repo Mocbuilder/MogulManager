@@ -45,7 +45,7 @@ On first launch, MogulManager asks for the MineMogul game directory. It can auto
 - `C:\Program Files (x86)\MineMogul`
 - `C:\Program Files\MineMogul`
 
-If MineMogul is installed elsewhere, use the folder browser and select `MineMogul.exe`. MogulManager validates the folder by checking for that executable. The selected directory is saved in `appsettings.json`.
+If MineMogul is installed elsewhere, use the folder browser and select `MineMogul.exe`. MogulManager validates the folder by checking for that executable. The selected directory is saved in MogulManager's configuration file. For an installed/Release build, that file is `%LOCALAPPDATA%\MogulManager\appsettings.json`; a Debug build uses the application's output directory.
 
 ### Install BepInEx
 
@@ -79,15 +79,15 @@ Only compliant mods can be enabled or disabled through MogulManager. Disabling a
 
 ### Refresh the Mod List
 
-Use the refresh button to refresh the modlist.
+Use the refresh button to rescan `BepInEx\plugins` and `BepInEx\DisabledPlugins` and reload the mod list from disk.
 
 ### Delete a Mod
 
-1. Select one or more rows.
+1. Select one or more compliant mod rows.
 2. Select **Delete Mod**.
-3. Confirm deletion.
+3. Review any warning about mods that depend on the selected mod, then confirm deletion.
 
-MogulManager deletes the selected mod directory from `BepInEx\plugins`. Close MineMogul before deleting mods.
+MogulManager deletes the selected mod directory from `BepInEx\plugins` if enabled, or `BepInEx\DisabledPlugins` if disabled. A dependency warning does not automatically delete dependent mods. Non-compliant mods cannot be deleted through this workflow. Close MineMogul before deleting mods.
 
 ## Mod States
 
@@ -111,10 +111,10 @@ Files placed directly in `BepInEx\plugins` are not discovered as individual mod 
 
 | Location | Purpose |
 | --- | --- |
-| Selected MineMogul directory | Game installation and saved game-directory setting |
+| Selected MineMogul directory | Game installation |
 | `BepInEx\plugins` | Enabled plugin folders |
 | `BepInEx\DisabledPlugins` | Plugin folders moved by MogulManager when a mod is disabled |
-| `appsettings.json` | MogulManager's game-directory configuration |
+| `%LOCALAPPDATA%\MogulManager\appsettings.json` | Game-directory configuration for installed/Release builds; Debug builds use the application output directory |
 
 The manager does not maintain a separate central mod database. It discovers installed compliant mods by reading `mod.json` files and discovers fallback mod folders when no manifest is present.
 
@@ -315,7 +315,9 @@ The build packs `Examples\ExampleMod` into `Examples\ExampleMod.zip` after a suc
 
 ## Configuration File
 
-At runtime, MogulManager reads `appsettings.json` and stores the selected MineMogul directory under:
+At runtime, MogulManager reads and writes `appsettings.json`. Installed/Release builds use `%LOCALAPPDATA%\MogulManager\appsettings.json`, while Debug builds use the application's output directory. The installer places the application and its initial configuration file in `%LOCALAPPDATA%\MogulManager`, matching the Release configuration path.
+
+The selected MineMogul directory is stored under:
 
 ```json
 {

@@ -232,7 +232,21 @@ namespace MogulManager.Models
             {
                 throw new InvalidOperationException($"Mod '{mod.Name}' is not compliant, therefore no mod.json path can be determined.");
             }
-            return Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name, "mod.json");
+
+            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name, "mod.json");
+            string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins", mod.Name, "mod.json");
+
+            if (File.Exists(pluginsDirectory))
+            {
+                return pluginsDirectory;
+            }
+
+            if (File.Exists(disabledPluginsDirectory))
+            {
+                return disabledPluginsDirectory;
+            }
+
+            throw new FileNotFoundException($"Could not find mod.json for '{mod.Name}' in either the enabled or disabled mod directory.");
         }
 
         public static async Task<bool> IsModInstalled(string modJsonPath, ServiceHandler serviceHandler)

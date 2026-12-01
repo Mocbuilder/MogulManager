@@ -153,11 +153,6 @@ namespace MogulManager
         private void MainForm_Load(object sender, EventArgs e)
         {
             InitializeModsDataGridView();
-            MessageBox.Show(
-    $"Switch button icon: {button_switchGameDirectory.Icon != null}\n" +
-    $"Refresh button icon: {iconButton_refresh.Icon != null}\n" +
-    $"Install button icon: {button_installMod.Icon != null}"
-);
         }
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)

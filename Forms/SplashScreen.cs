@@ -30,7 +30,9 @@ namespace MogulManager.Forms
 
             // Check config for Game directory
             string gameDirectory = await GetConfigurationByName("GameDirectory") as string ?? throw new Exception("Conversion of a Config Item failed or the object was of an unexpected type");
-            if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory))
+            if (string.IsNullOrEmpty(gameDirectory)
+                || !Directory.Exists(gameDirectory)
+                || !File.Exists(Path.Combine(gameDirectory, "MineMogul.exe")))
             {
                 // Game directory is invalid or not set, prompt user to select it
                 DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Select the Game Directory", "MineMogul executable (MineMogul.exe)|MineMogul.exe", "MineMogul.exe");
@@ -42,7 +44,7 @@ namespace MogulManager.Forms
                 }
                 gameDirectory = directorySelectionForm.SelectedDirectory;
             }
-            _serviceHandler.GameDirectory = gameDirectory;
+            await _serviceHandler.SetGameDirectoryAsync(gameDirectory);
 
             //Check if BepInEx is installed
             if (!IsBepInExInstalled(gameDirectory))
@@ -51,7 +53,7 @@ namespace MogulManager.Forms
                 var result = MessageBox.Show("BepInEx is not installed in the selected game directory. Would you like to install it now?", "BepInEx Not Found", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (result == DialogResult.Yes)
                 {
-                    InstallBepInEx(gameDirectory);
+                    await InstallBepInEx(gameDirectory);
                 }
                 else
                 {

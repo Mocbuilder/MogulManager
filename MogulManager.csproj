@@ -62,7 +62,8 @@
 	<ZipDirectory SourceDirectory="$(ExampleModDir)" DestinationFile="$(OutputZip)" Overwrite="true" />
 </Target>
 
-<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(BuildInstaller)' != 'false'">
+  <Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c Release -p:PublishProfile=FolderProfile.pubxml -p:BuildInstaller=false" />
   <Exec Command="&quot;D:\Inno Setup 6\ISCC.exe&quot; &quot;$(ProjectDir)Installer\MogulManager_Installer_Script.iss&quot;" />
 </Target>
 

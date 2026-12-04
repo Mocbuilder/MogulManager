@@ -133,19 +133,21 @@ namespace MogulManager
                     return;
                 }
 
-                //ServiceHandler's Mod Instance is already updated because of the BindingList, so we can just call the FileService to actually enable/disable the mod
-                if (mod.IsEnabled)
+                try
                 {
-                    await FileService.EnableMod(_serviceHandler, mod);
-                }
-                else
-                {
-                    if (!await FileService.DisableMod(_serviceHandler, mod))
+                    if (mod.IsEnabled)
                     {
-                        dataGridViewMods.CellValueChanged -= dataGridViewMods_CellValueChanged; // Temporarily unsubscribe to avoid recursion
-                        dataGridViewMods.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = !mod.IsEnabled;
-                        dataGridViewMods.CellValueChanged += dataGridViewMods_CellValueChanged;
+                        await FileService.EnableMod(_serviceHandler, mod);
                     }
+                    else if (!await FileService.DisableMod(_serviceHandler, mod))
+                    {
+                        await UpdateModList();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Could not change the mod state: {ex.Message}", "Mod State Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    await UpdateModList();
                 }
             }
         }
@@ -211,14 +213,13 @@ namespace MogulManager
                     MessageBox.Show($"Mod '{mod.Name}' is not compliant and cannot be deleted.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                (bool success, List<string>? dependentMods) resultDependencies = await MogulManager.Models.Mod.IsModDependency(MogulManager.Models.Mod.GetModJsonPath(_serviceHandler, mod).ToString(), _serviceHandler);
-                if(resultDependencies.dependentMods == null)
+
+                List<string> dependentMods = MogulManager.Models.Mod.GetDependentMods(mod, _serviceHandler)
+                    .Select(dependent => dependent.Name)
+                    .ToList();
+                if (dependentMods.Count > 0)
                 {
-                    continue;
-                }
-                if (resultDependencies.success)
-                {
-                    modsWithDependencies.Add(mod, resultDependencies.dependentMods);
+                    modsWithDependencies.Add(mod, dependentMods);
                 }
             }
 
@@ -266,10 +267,8 @@ namespace MogulManager
             DirectorySelectionForm directorySelectionForm = new DirectorySelectionForm(_serviceHandler, "Select the Game Directory", "MineMogul executable (MineMogul.exe)|MineMogul.exe", "MineMogul.exe");
             if (directorySelectionForm.ShowDialog() == DialogResult.OK)
             {
-                _serviceHandler.GameDirectory = directorySelectionForm.SelectedDirectory;
+                await UpdateModList();
             }
-
-            await UpdateModList();
         }
     }
 }

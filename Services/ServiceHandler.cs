@@ -16,19 +16,26 @@ namespace MogulManager.Services
 
         private string _gameDirectory = "";
 
-        public string GameDirectory
-        {
-            get => _gameDirectory;
-            set => SetProperty(ref _gameDirectory, value);
-        }
+        public string GameDirectory => _gameDirectory;
 
-        private void SetProperty<T>(ref T field, T value)
+        public async Task SetGameDirectoryAsync(string gameDirectory)
         {
-            if (EqualityComparer<T>.Default.Equals(field, value))
+            if (string.Equals(_gameDirectory, gameDirectory, StringComparison.OrdinalIgnoreCase))
+            {
                 return;
+            }
 
-            field = value;
-            ConfigurationService.SaveConfiguration(this).ConfigureAwait(false);
+            string previousDirectory = _gameDirectory;
+            _gameDirectory = gameDirectory;
+            try
+            {
+                await ConfigurationService.SaveConfiguration(this);
+            }
+            catch
+            {
+                _gameDirectory = previousDirectory;
+                throw;
+            }
         }
 
         public ServiceHandler() 

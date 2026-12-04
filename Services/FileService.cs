@@ -51,38 +51,38 @@ namespace MogulManager.Services
             return true;
         }
 
-        public static void InstallBepInEx(string gameDirectory)
+        public static async Task InstallBepInEx(string gameDirectory)
         {
             var assembly = Assembly.GetExecutingAssembly();
-            var resourceName = "MogulManager.bepinex.zip";
+            const string resourceName = "MogulManager.bepinex.zip";
 
-            using (Stream stream = assembly.GetManifestResourceStream(resourceName) ?? throw new Exception("Failed to load embedded resource."))
+            using (Stream stream = assembly.GetManifestResourceStream(resourceName)
+                ?? throw new InvalidOperationException("Failed to load the embedded BepInEx archive."))
+            using (ZipArchive zip = new(stream, ZipArchiveMode.Read))
             {
-                using (StreamReader reader = new StreamReader(stream))
-                {
-                    ZipArchive zip = new ZipArchive(stream);
-                    zip.ExtractToDirectory(gameDirectory, true);
-                }
+                zip.ExtractToDirectory(gameDirectory, overwriteFiles: true);
             }
 
-
             MessageBox.Show("To complete the BepInEx installation, MineMogul has to be started once. As soon as it comes to the Main Menu you can close it and open MogulManager again.", "BepInEx Installation", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            ProcessStartInfo startInfo = new ProcessStartInfo
+            ProcessStartInfo startInfo = new()
             {
                 FileName = Path.Combine(gameDirectory, "MineMogul.exe"),
                 WorkingDirectory = gameDirectory,
                 UseShellExecute = false,
-                WindowStyle = ProcessWindowStyle.Hidden   // if possible to start hidden, otherwise user has to do it himself
+                WindowStyle = ProcessWindowStyle.Hidden
             };
-            //star the process and close it again after 15 seconds, so that BepInEx can create the necessary files and folders
-            Process.Start(startInfo);
-            Task.Delay(15000).ContinueWith(t =>
+
+            using Process gameProcess = Process.Start(startInfo)
+                ?? throw new InvalidOperationException("MineMogul could not be started to finish BepInEx setup.");
+            Task exitTask = gameProcess.WaitForExitAsync();
+            if (await Task.WhenAny(exitTask, Task.Delay(TimeSpan.FromSeconds(15))) != exitTask)
             {
-                foreach (var process in Process.GetProcessesByName("MineMogul"))
+                if (!gameProcess.HasExited)
                 {
-                    process.Kill();
+                    gameProcess.Kill(entireProcessTree: true);
+                    await gameProcess.WaitForExitAsync();
                 }
-            });
+            }
         }
 
         public static async Task<List<Mod>> LoadMods(string gameDirectory)
@@ -90,164 +90,221 @@ namespace MogulManager.Services
             string pluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(gameDirectory, "BepInEx", "DisabledPlugins");
 
-            if (!Path.Exists(disabledPluginsDirectory))
-            {
-                Directory.CreateDirectory(disabledPluginsDirectory);
-            }
-            if (!Path.Exists(pluginsDirectory))
-            {
-                Directory.CreateDirectory(pluginsDirectory);
-            }
+            Directory.CreateDirectory(pluginsDirectory);
+            Directory.CreateDirectory(disabledPluginsDirectory);
 
-            string[] modDirectories = Directory.GetDirectories(pluginsDirectory);
-            modDirectories = modDirectories.Concat(Directory.GetDirectories(disabledPluginsDirectory)).ToArray();
+            List<(string directory, bool isEnabled)> modDirectories = Directory.GetDirectories(pluginsDirectory)
+                .Select(directory => (directory, true))
+                .Concat(Directory.GetDirectories(disabledPluginsDirectory).Select(directory => (directory, false)))
+                .ToList();
+            List<Mod> mods = new();
+            HashSet<string> modNames = new(StringComparer.OrdinalIgnoreCase);
 
-            List<Mod> mods = new List<Mod>();
-
-            // Get all mods from subdirectories of the plugins directory
-            foreach (string modDirectory in modDirectories)
+            foreach ((string modDirectory, bool isEnabled) in modDirectories)
             {
-                // Load mod information from json file or get default info
                 string modJsonPath = Path.Combine(modDirectory, "mod.json");
+                Mod mod = File.Exists(modJsonPath)
+                    ? await Mod.LoadFromJson(modJsonPath)
+                    : await Mod.LoadDefaultInfo(modDirectory);
+                string directoryName = Path.GetFileName(modDirectory);
 
-                if (File.Exists(modJsonPath))
+                if (!modNames.Add(mod.Name))
                 {
-                    mods.Add(await Mod.LoadFromJson(modJsonPath));
+                    throw new InvalidDataException($"A mod named '{mod.Name}' exists in more than one mod directory.");
                 }
-                else
+
+                if (mod.IsCompliant && !directoryName.Equals(mod.Name, StringComparison.OrdinalIgnoreCase))
                 {
-                    mods.Add(await Mod.LoadDefaultInfo(modDirectory));
+                    throw new InvalidDataException($"The mod folder '{directoryName}' does not match the manifest name '{mod.Name}'.");
                 }
+
+                mod.IsEnabled = isEnabled;
+                mods.Add(mod);
             }
 
             return mods;
         }
 
         public static async Task<bool> DisableMod(ServiceHandler serviceHandler, Mod mod)
-        {   
-            (bool success, List<string>? dependentMods) dependencyResult = await Mod.IsModDependency(Mod.GetModJsonPath(serviceHandler, mod), serviceHandler);
-            if (dependencyResult.success || dependencyResult.dependentMods == null)
+        {
+            List<Mod> disableOrder = GetDisableOrder(mod, serviceHandler);
+            List<string> dependentNames = disableOrder
+                .Where(dependent => !dependent.Name.Equals(mod.Name, StringComparison.OrdinalIgnoreCase))
+                .Select(dependent => dependent.Name)
+                .ToList();
+
+            if (dependentNames.Count > 0)
             {
-                string message = $"There are mods that depend on {mod.Name}. If you proceed, these mods will also be disabled: {string.Join(",\n", dependencyResult.dependentMods ?? new List<string>() { "There was an Error with identifying the dependencies."})}";
-                DialogResult result = MessageBox.Show(message, "Cannot Disable Mod", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
-                if(result != DialogResult.OK)
+                string message = $"These mods depend on {mod.Name} and will also be disabled: {string.Join(",\n", dependentNames)}";
+                DialogResult result = MessageBox.Show(message, "Disable Dependent Mods", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+                if (result != DialogResult.OK)
                 {
                     return false;
                 }
             }
-            
-            foreach (string dependentModName in dependencyResult.dependentMods ?? new List<string>())
+
+            foreach (Mod modToDisable in disableOrder)
             {
-                Mod? dependentMod = serviceHandler.Mods.FirstOrDefault(m => m.Name.Equals(dependentModName, StringComparison.OrdinalIgnoreCase));
-                if (dependentMod != null)
-                {
-                    await DisableMod(serviceHandler, dependentMod);
-                }
+                await MoveModFilesAsync(serviceHandler, modToDisable, enable: false);
             }
-
-            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
-            string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
-
-            string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
-            string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
-
-            string modJsonRelative = mod.Files
-                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
-                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
-
-            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-            string sourceModJsonPath = Path.Combine(specificPluginsDirectory, normalizedModJsonRelative);
-            JsonObject node = JsonNode.Parse(await File.ReadAllTextAsync(sourceModJsonPath)) as JsonObject
-                ?? throw new JsonException("The mod manifest must contain a JSON object.");
-            node[nameof(Mod.IsEnabled)] = false;
-
-            Directory.CreateDirectory(specificDisabledPluginDirectory);
-
-            foreach (string relativePath in mod.Files)
-            {
-                string normalizedRelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-                string sourceFile = Path.Combine(specificPluginsDirectory, normalizedRelativePath);
-                string destinationFile = Path.Combine(specificDisabledPluginDirectory, normalizedRelativePath);
-
-                if (!File.Exists(sourceFile))
-                    continue;
-
-                Directory.CreateDirectory(Path.GetDirectoryName(destinationFile)!);
-
-                File.Move(sourceFile, destinationFile, true);
-
-                DeleteEmptyParentDirectories(Path.GetDirectoryName(sourceFile), stopAtDirectory: pluginsDirectory);
-            }
-
-            string disabledModJsonPath = Path.Combine(specificDisabledPluginDirectory, normalizedModJsonRelative);
-            File.WriteAllText(disabledModJsonPath, node.ToJsonString(_jsonWriteOptions));
-
-            mod.IsEnabled = false;
 
             return true;
         }
 
+        private static List<Mod> GetDisableOrder(Mod mod, ServiceHandler serviceHandler)
+        {
+            List<Mod> order = new();
+            HashSet<string> visited = new(StringComparer.OrdinalIgnoreCase);
+
+            void Visit(Mod current)
+            {
+                if (!visited.Add(current.Name))
+                {
+                    return;
+                }
+
+                foreach (Mod dependent in Mod.GetDependentMods(current, serviceHandler).Where(candidate => candidate.IsEnabled))
+                {
+                    Visit(dependent);
+                }
+
+                order.Add(current);
+            }
+
+            Visit(mod);
+            return order;
+        }
+
         public static async Task EnableMod(ServiceHandler serviceHandler, Mod mod)
+        {
+            List<string> disabledDependencies = mod.Dependencies
+                .Where(dependency => !serviceHandler.Mods.Any(candidate =>
+                    candidate.Name.Equals(dependency, StringComparison.OrdinalIgnoreCase) && candidate.IsEnabled))
+                .ToList();
+
+            if (disabledDependencies.Count > 0)
+            {
+                throw new InvalidOperationException($"Enable the following dependencies first: {string.Join(", ", disabledDependencies)}.");
+            }
+
+            await MoveModFilesAsync(serviceHandler, mod, enable: true);
+        }
+
+        private static async Task MoveModFilesAsync(ServiceHandler serviceHandler, Mod mod, bool enable)
         {
             string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
+            string sourceBaseDirectory = enable ? disabledPluginsDirectory : pluginsDirectory;
+            string destinationBaseDirectory = enable ? pluginsDirectory : disabledPluginsDirectory;
+            string sourceModDirectory = Path.Combine(sourceBaseDirectory, mod.Name);
+            string destinationModDirectory = Path.Combine(destinationBaseDirectory, mod.Name);
 
-            string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
-            string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
+            string[] manifestPaths = mod.Files
+                .Where(file => Path.GetFileName(file).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (manifestPaths.Length != 1 || !manifestPaths[0].Equals("mod.json", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException($"Mod '{mod.Name}' must list root mod.json exactly once in its Files list.");
+            }
 
-            string modJsonRelative = mod.Files
-                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
-                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
+            string normalizedManifestPath = manifestPaths[0].Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            string sourceManifestPath = Path.Combine(sourceModDirectory, normalizedManifestPath);
+            if (Directory.Exists(destinationModDirectory))
+            {
+                throw new IOException($"Cannot move mod '{mod.Name}' because its destination folder already exists.");
+            }
 
-            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-            string sourceModJsonPath = Path.Combine(specificDisabledPluginDirectory, normalizedModJsonRelative);
-            JsonObject node = JsonNode.Parse(await File.ReadAllTextAsync(sourceModJsonPath)) as JsonObject
-                ?? throw new JsonException("The mod manifest must contain a JSON object.");
-            node[nameof(Mod.IsEnabled)] = true;
+            string manifestJson = await File.ReadAllTextAsync(sourceManifestPath);
+            JsonObject manifest = JsonNode.Parse(manifestJson) as JsonObject
+                ?? throw new JsonException($"The mod manifest for '{mod.Name}' must contain a JSON object.");
+            manifest[nameof(Mod.IsEnabled)] = enable;
 
             foreach (string relativePath in mod.Files)
             {
                 string normalizedRelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-                string sourceFile = Path.Combine(specificDisabledPluginDirectory, normalizedRelativePath);
-                string destinationFile = Path.Combine(specificPluginsDirectory, normalizedRelativePath);
-
+                string sourceFile = Path.Combine(sourceModDirectory, normalizedRelativePath);
                 if (!File.Exists(sourceFile))
-                    continue;
-
-                Directory.CreateDirectory(Path.GetDirectoryName(destinationFile)!);
-
-                File.Move(sourceFile, destinationFile, true);
-
-                DeleteEmptyParentDirectories(Path.GetDirectoryName(sourceFile), stopAtDirectory: disabledPluginsDirectory);
+                {
+                    throw new FileNotFoundException($"Required mod file '{relativePath}' is missing from '{sourceModDirectory}'.", sourceFile);
+                }
             }
 
-            string enabledModJsonPath = Path.Combine(specificPluginsDirectory, normalizedModJsonRelative);
-            File.WriteAllText(enabledModJsonPath, node.ToJsonString(_jsonWriteOptions));
+            List<(string source, string destination)> filesToMove = Directory
+                .GetFiles(sourceModDirectory, "*", SearchOption.AllDirectories)
+                .Select(source => (source, Path.Combine(destinationModDirectory, Path.GetRelativePath(sourceModDirectory, source))))
+                .ToList();
 
-            mod.IsEnabled = true;
-        }
-
-        private static void DeleteEmptyParentDirectories(string? startDirectory, string stopAtDirectory)
-        {
-            string normalizedStop = Path.GetFullPath(stopAtDirectory)
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-
-            string? current = startDirectory;
-
-            while (!string.IsNullOrEmpty(current))
+            Directory.CreateDirectory(destinationModDirectory);
+            List<(string source, string destination)> movedFiles = new();
+            try
             {
-                string normalizedCurrent = Path.GetFullPath(current)
-                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                foreach ((string source, string destination) in filesToMove)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                    File.Move(source, destination);
+                    movedFiles.Add((source, destination));
+                }
 
-                if (string.Equals(normalizedCurrent, normalizedStop, StringComparison.OrdinalIgnoreCase))
-                    break;
-
-                if (!Directory.Exists(normalizedCurrent) || Directory.EnumerateFileSystemEntries(normalizedCurrent).Any())
-                    break;
-
-                Directory.Delete(normalizedCurrent);
-                current = Path.GetDirectoryName(normalizedCurrent);
+                string destinationManifestPath = Path.Combine(destinationModDirectory, normalizedManifestPath);
+                await File.WriteAllTextAsync(destinationManifestPath, manifest.ToJsonString(_jsonWriteOptions));
+                Directory.Delete(sourceModDirectory, recursive: true);
             }
+            catch (Exception operationException)
+            {
+                List<Exception> rollbackExceptions = new();
+                foreach ((string source, string destination) in movedFiles.AsEnumerable().Reverse())
+                {
+                    try
+                    {
+                        if (File.Exists(destination))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(source)!);
+                            File.Move(destination, source, overwrite: true);
+                        }
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        rollbackExceptions.Add(rollbackException);
+                    }
+                }
+
+                try
+                {
+                    if (File.Exists(sourceManifestPath))
+                    {
+                        await File.WriteAllTextAsync(sourceManifestPath, manifestJson);
+                    }
+                }
+                catch (Exception rollbackException)
+                {
+                    rollbackExceptions.Add(rollbackException);
+                }
+
+                if (rollbackExceptions.Count == 0)
+                {
+                    try
+                    {
+                        if (Directory.Exists(destinationModDirectory))
+                        {
+                            Directory.Delete(destinationModDirectory, recursive: true);
+                        }
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        rollbackExceptions.Add(rollbackException);
+                    }
+                }
+
+                if (rollbackExceptions.Count > 0)
+                {
+                    throw new AggregateException($"Moving mod '{mod.Name}' failed and rollback was incomplete.",
+                        new[] { operationException }.Concat(rollbackExceptions));
+                }
+
+                throw;
+            }
+
+            mod.IsEnabled = enable;
         }
 
         public static List<string> DecodeRelativePaths(List<string> Files, string pluginsDirectory)
@@ -273,47 +330,100 @@ namespace MogulManager.Services
                 string modJsonPath = Path.Combine(tempExtractPath, "mod.json");
                 if (!File.Exists(modJsonPath))
                 {
-                    return (false, "mod.json not found in the mod zip file. The mod is not compliant and cannot be installed via MogulManager.", null);
+                    return (false, "mod.json not found at the root of the mod ZIP.", null);
                 }
 
-                bool isInstalledResult = await Mod.IsModInstalled(modJsonPath, serviceHandler).ConfigureAwait(false);
-                if (isInstalledResult)
+                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
+                if (!newMod.IsCompliant)
                 {
-                    return (false, $"A mod with the same name is already installed.", null);
+                    return (false, "The manifest marks this mod as non-compliant.", null);
+                }
+                if (string.IsNullOrWhiteSpace(newMod.Name)
+                    || newMod.Name is "." or ".."
+                    || Path.GetFileName(newMod.Name) != newMod.Name
+                    || newMod.Name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                {
+                    return (false, "The mod manifest contains an invalid mod name.", null);
+                }
+                if (newMod.Files is null || newMod.Dependencies is null || newMod.Conflicts is null)
+                {
+                    return (false, "The mod manifest must provide valid Files, Dependencies, and Conflicts lists.", null);
+                }
+                if (newMod.Files.Count(file => file.Equals("mod.json", StringComparison.OrdinalIgnoreCase)) != 1)
+                {
+                    return (false, "The Files list must contain root mod.json exactly once.", null);
+                }
+                if (serviceHandler.Mods.Any(installed => installed.Name.Equals(newMod.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return (false, "A mod with the same name is already installed.", null);
                 }
 
-                (bool success, List<string> conflictingMods) resultCompatible = await Mod.IsModCompatible(modJsonPath, serviceHandler).ConfigureAwait(false);
-                if (!resultCompatible.success)
+                List<string> conflictingMods = serviceHandler.Mods
+                    .Where(installed => newMod.Conflicts.Contains(installed.Name, StringComparer.OrdinalIgnoreCase)
+                        || installed.Conflicts.Contains(newMod.Name, StringComparer.OrdinalIgnoreCase))
+                    .Select(installed => installed.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                if (conflictingMods.Count > 0)
                 {
-                    return (false, $"The mod is not compatible with one or more installed mods: {string.Join(",\n", resultCompatible.conflictingMods)}", null);
+                    return (false, $"The mod is not compatible with one or more installed mods: {string.Join(",\n", conflictingMods)}", null);
                 }
 
-                (bool success, List<string> dependenencyMods) resultDependencies = await Mod.DoesModHaveDependencies(modJsonPath, serviceHandler).ConfigureAwait(false);
-                if (!resultDependencies.success)
+                List<string> missingDependencies = newMod.Dependencies
+                    .Where(dependency => !serviceHandler.Mods.Any(installed =>
+                        installed.Name.Equals(dependency, StringComparison.OrdinalIgnoreCase)))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                if (missingDependencies.Count > 0)
                 {
-                    return (false, $"The mod requires the following dependencies to be installed: \n{string.Join(",\n", resultDependencies.dependenencyMods)}", null);
+                    return (false, $"The mod requires the following dependencies to be installed: {string.Join(",\n", missingDependencies)}", null);
                 }
 
                 string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
-                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
-
+                string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
                 string modDirectory = Path.Combine(pluginsDirectory, newMod.Name);
-
-                foreach (string file in newMod.Files)
+                if (Directory.Exists(modDirectory) || Directory.Exists(Path.Combine(disabledPluginsDirectory, newMod.Name)))
                 {
-                    string sourceFile = Path.Combine(tempExtractPath, file);
-                    string destinationFile = Path.Combine(modDirectory, file);
-                    if (!File.Exists(sourceFile))
-                    {
-                        //Delete modDirectory so as not to leave half-installed mods behind
-                        Directory.Delete(modDirectory, true);
-                        return (false, $"Required file '{file}' not found in the mod zip. The mod is not compliant and cannot be installed via MogulManager. Please contact the mod author.", null);
-                    }
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(destinationFile)!);
-                    File.Copy(sourceFile, destinationFile, true);
+                    return (false, "A mod folder with the same name already exists.", null);
                 }
 
+                List<(string source, string destination)> filesToCopy = new();
+                foreach (string relativePath in newMod.Files)
+                {
+                    string normalizedRelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                    string sourceFile = Path.Combine(tempExtractPath, normalizedRelativePath);
+                    if (!File.Exists(sourceFile))
+                    {
+                        return (false, $"Required file '{relativePath}' was not found in the mod ZIP.", null);
+                    }
+
+                    filesToCopy.Add((sourceFile, Path.Combine(modDirectory, normalizedRelativePath)));
+                }
+
+                Directory.CreateDirectory(modDirectory);
+                try
+                {
+                    foreach ((string source, string destination) in filesToCopy)
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                        File.Copy(source, destination);
+                    }
+                }
+                catch (Exception installException)
+                {
+                    try
+                    {
+                        Directory.Delete(modDirectory, recursive: true);
+                    }
+                    catch (Exception cleanupException)
+                    {
+                        throw new AggregateException("Mod installation failed and the partial install could not be removed.", installException, cleanupException);
+                    }
+
+                    throw;
+                }
+
+                newMod.IsEnabled = true;
                 return (true, "Mod installed successfully.", newMod);
             }
             finally
@@ -326,35 +436,34 @@ namespace MogulManager.Services
                     }
                     catch
                     {
-                        // Ignore temp cleanup failures (e.g., locked temp files) so they don't mask real errors
+                        // Keep temporary cleanup failures from masking the installation result.
                     }
                 }
             }
         }
 
-        public static async Task<(bool success, string message)> DeleteMod(Mod mod, ServiceHandler serviceHandler)
+        public static Task<(bool success, string message)> DeleteMod(Mod mod, ServiceHandler serviceHandler)
         {
             try
             {
-                string pluginsDirectory;
+                string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name);
+                string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins", mod.Name);
+                bool enabledExists = Directory.Exists(pluginsDirectory);
+                bool disabledExists = Directory.Exists(disabledPluginsDirectory);
 
-                if (mod.IsEnabled)
+                if (enabledExists == disabledExists)
                 {
-                    pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
-                }
-                else
-                {
-                    pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "disabledPlugins");
+                    throw new InvalidOperationException(enabledExists
+                        ? $"Mod '{mod.Name}' exists in both enabled and disabled directories; refusing to delete an ambiguous installation."
+                        : $"Mod directory for '{mod.Name}' was not found.");
                 }
 
-                string modDirectory = Path.Combine(pluginsDirectory, mod.Name);
-                Directory.Delete(modDirectory, true);
-
-                return (true, "Mod deleted successfully.");
+                Directory.Delete(enabledExists ? pluginsDirectory : disabledPluginsDirectory, recursive: true);
+                return Task.FromResult((true, "Mod deleted successfully."));
             }
             catch (Exception ex)
             {
-                return (false, $"Failed to delete mod: {ex.Message}");
+                return Task.FromResult((false, $"Failed to delete mod: {ex.Message}"));
             }
         }
 

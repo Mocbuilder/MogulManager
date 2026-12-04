@@ -1,30 +1,39 @@
 # MogulManager
 
-MogulManager is a Windows desktop mod manager for MineMogul. It helps users select the MineMogul installation directory, install BepInEx, install compatible mod archives, enable or disable compliant mods, and remove mods from the game.
-
-MogulManager is built with C#, .NET 9, and Windows Forms.
+MogulManager is a desktop mod manager for MineMogul. It helps users install BepInEx, install, en- and disable and remove compliant mods from the game as well as manage Dependencies and Conflicts between mods.
 
 ## Contents
 
 - [For Normal Mod Users](#for-normal-mod-users)
-  - [Requirements](#requirements)
   - [Install MogulManager](#install-mogulmanager)
   - [First-Time Setup](#first-time-setup)
+    - [Select MineMogul](#select-minemogul)
+    - [Install BepInEx](#install-bepinex)
   - [Using MogulManager](#using-mogulmanager)
+    - [Install a Mod](#install-a-mod)
+    - [Enable or Disable a Mod](#enable-or-disable-a-mod)
   - [Mod States](#mod-states)
+    - [Compliant Mods](#compliant-mods)
+    - [Non-Compliant Mods](#non-compliant-mods)
   - [Where Files Are Stored](#where-files-are-stored)
   - [Troubleshooting](#troubleshooting)
+    - [A Mod Fails to Install](#a-mod-fails-to-install)
+    - [A Mod Cannot Be Disabled](#a-mod-cannot-be-disabled)
+    - [The Mod List Is Missing a Mod](#the-mod-list-is-missing-a-mod)
 - [For Modders](#for-modders)
   - [Creating a MogulManager-Compliant Mod](#creating-a-mogulmanager-compliant-mod)
   - [mod.json Reference](#modjson-reference)
+    - [Files Property Rules](#files-property-rules)
   - [Example Package](#example-package)
   - [Dependencies and Conflicts](#dependencies-and-conflicts)
-  - [BepInEx Plugin Requirements](#bepinex-plugin-requirements)
+    - [Dependencies](#dependencies)
+    - [Conflicts](#conflicts)
   - [Packaging and Distribution](#packaging-and-distribution)
-  - [Testing a Mod Package](#testing-a-mod-package)
 - [Building from Source](#building-from-source)
-- [Project Structure](#project-structure)
+  - [Requirements](#requirements)
+  - [Build and Run](#build-and-run)
 - [License and Credits](#license-and-credits)
+- [AI Disclaimer](#ai-disclaimer)
 
 # For Normal Mod Users
 
@@ -64,30 +73,14 @@ If the selected directory does not contain `BepInEx\plugins`, MogulManager asks 
 2. Choose a `.zip` file containing a MogulManager-compliant mod package.
 3. Wait for the compatibility checks to finish.
 
-A compliant package must contain a root `mod.json`, and every file declared in its `Files` list must exist inside the archive. MogulManager checks conflicts and dependencies before copying any files.
+A compliant package must contain a root `mod.json`, set `IsCompliant` to `true`, and list root `mod.json` exactly once in `Files`. Every path in `Files` must exist in the archive. MogulManager checks the manifest, duplicate installation, conflicts, and dependencies and verifies all declared files before copying.
 
 After a successful installation, MogulManager adds the mod to the mod table.
 
 ### Enable or Disable a Mod
 
 The **Enabled** column controls mod state.
-
-- Checked: the mod's files are in `BepInEx\plugins` and can be discovered by BepInEx.
-- Unchecked: the mod's files are moved to `BepInEx\DisabledPlugins`.
-
-Only compliant mods can be enabled or disabled through MogulManager. Disabling a mod that is required by another installed mod displays a warning. The dependent mods are not automatically moved unless you confirm the operation and then disable them separately or accept MogulManager's warning flow.
-
-### Refresh the Mod List
-
-Use the refresh button to rescan `BepInEx\plugins` and `BepInEx\DisabledPlugins` and reload the mod list from disk.
-
-### Delete a Mod
-
-1. Select one or more compliant mod rows.
-2. Select **Delete Mod**.
-3. Review any warning about mods that depend on the selected mod, then confirm deletion.
-
-MogulManager deletes the selected mod directory from `BepInEx\plugins` if enabled, or `BepInEx\DisabledPlugins` if disabled. A dependency warning does not automatically delete dependent mods. Non-compliant mods cannot be deleted through this workflow. Close MineMogul before deleting mods.
+Only compliant mods can be enabled or disabled through MogulManager. Toggling moves the entire mod folder, including files created after installation, between these locations. If a mod is required by enabled mods, disabling it shows a confirmation listing the dependents. Confirming disables the enabled dependents first, then the selected mod; cancelling leaves them enabled. A mod cannot be enabled until its dependencies are enabled.
 
 ## Mod States
 
@@ -131,7 +124,7 @@ Check the following:
 
 ### A Mod Cannot Be Disabled
 
-The mod either lacks a valid `mod.json` or its manifest marks `IsCompliant` as `false`. A compliant package must provide a complete `Files` list that includes every file MogulManager is expected to move.
+The mod either lacks a valid `mod.json` or its manifest marks `IsCompliant` as `false`. A compliant package must list every archive file intended for installation in `Files`; state toggles move the entire installed mod folder, including extra or runtime-generated files.
 
 ### The Mod List Is Missing a Mod
 
@@ -141,7 +134,7 @@ Close MogulManager and verify the mod's location. Compliant and fallback mods mu
 
 ## Creating a MogulManager-Compliant Mod
 
-A compliant package is a ZIP archive with `mod.json` at the archive root. The JSON manifest describes the package and lists all files MogulManager must install or move.
+A compliant package is a ZIP archive with `mod.json` at the archive root. The JSON manifest describes the package and lists the files MogulManager must install; state toggles move the complete installed mod folder.
 
 Recommended package structure:
 
@@ -174,33 +167,32 @@ The manifest is JSON with these properties:
 | `Version` | string | Recommended | Displayed mod version. MogulManager does not perform semantic-version checks. |
 | `Author` | string | Recommended | Displayed mod author. |
 | `Description` | string | Recommended | Displayed mod description. |
-| `IsEnabled` | boolean | Recommended | Intended enabled state. MogulManager writes `true` or `false` when toggling the mod. |
+| `IsEnabled` | boolean | Recommended | Stored state updated when toggling. When loading installed mods, MogulManager determines the actual state from whether the mod folder is under `plugins` or `DisabledPlugins`. |
 | `IsCompliant` | boolean | Yes | Set to `true` to allow MogulManager installation and state management. |
-| `Files` | string array | Yes | Relative archive and plugin-directory paths managed by MogulManager. |
+| `Files` | string array | Yes | Relative archive and plugin-directory paths installed and validated by MogulManager. State toggles move the complete mod folder, including files not listed here. |
 | `Dependencies` | string array | Recommended | Exact `Name` values of mods that must be installed. |
 | `Conflicts` | string array | Recommended | Exact `Name` values of incompatible mods. |
 
-An empty list is valid for `Dependencies`, and `Conflicts`, but `Files` always needs to contain atleast the mod.json path if the mod is compliant.
+Empty lists are valid for `Dependencies` and `Conflicts`. A compliant mod's `Files` list must contain root `mod.json` exactly once.
 
 ### Files Property Rules
 
 - Use ZIP-relative paths.
 - Use forward slashes or backslashes as path separators; MogulManager normalizes both.
-- Include `mod.json` in `Files` if MogulManager should copy it into the plugin directory. The manifest is already read from the ZIP root, but state toggles require it to be found in the destination plugin folder.
-- Paths are not automatically added to `Files` based on directory contents.
-- Every file listed by `Files` must exist in the archive during installation.
-- Missing files stop installation and cause MogulManager to remove a newly created mod directory if one was started.
+- Include root `mod.json` exactly once in `Files`; installation and state toggles require it in the mod directory.
+- Paths are not automatically added to `Files` based on ZIP contents.
+- Every file listed by `Files` must exist in the archive before installation begins.
 - Nested paths are supported and will be recreated under the mod folder.
 
-For example, `assets\textures\logo.png` is stored as:
+For example, `assets\textures\coconut.png` is stored as:
 
 ```text
-BepInEx\plugins\Example Mod\assets\textures\logo.png
+[MineMogul's Install Directory]\MineMogul\BepInEx\plugins\Example Mod\assets\textures\coconut.png
 ```
 
 ## Example Package
 
-The repository includes a working sample (zipped and raw) under:
+The repository includes a working* sample (zipped and raw) under:
 
 ```text
 Examples\ExampleMod\
@@ -208,6 +200,7 @@ Examples\ExampleMod\
 
 Building the project creates `Examples\ExampleMod.zip` automatically.
 
+*The example mod is functional in MogulManager but does not provide any modding or BepInEx loading functionality.
 ## Dependencies and Conflicts
 
 Dependency and conflict values must exactly match the `Name` property of other mods.
@@ -215,15 +208,7 @@ Dependency and conflict values must exactly match the `Name` property of other m
 ### Dependencies
 
 Before installation, MogulManager reads `Dependencies` and checks the current mod list for each exact name.
-
-```json
-"Dependencies": [
-  "Shared Library",
-  "Content Framework"
-]
-```
-
-Installation is rejected when one or more dependencies are absent. MogulManager considers both enabled and disabled discovered mods in the dependency check behavior implemented by `ServiceHandler.Mods`.
+Installation is rejected when one or more dependencies are not installed; enabled and disabled installed mods both satisfy this installation check. However, a mod cannot be enabled while any of its dependencies are disabled.
 
 ### Conflicts
 
@@ -232,30 +217,7 @@ A conflict can be declared by either mod. MogulManager checks both:
 - The new mod's `Conflicts` list against installed mod names.
 - Installed mods' `Conflicts` lists against the new mod name.
 
-```json
-"Conflicts": [
-  "Old Reimplementation"
-]
-```
-
 Installation is rejected if a conflict is found. MogulManager reports the conflicting mod names in the error dialog.
-
-## BepInEx Plugin Requirements
-
-MogulManager does not compile or modify plugin code. The plugin DLL must be compatible with the MineMogul version and the BepInEx version provided or installed for the game.
-
-A typical BepInEx plugin contains a BepInPlugin metadata declaration, such as:
-
-```csharp
-[BepInPlugin("example.mod", "Example Mod", "1.0.0")]
-public class ExamplePlugin : BaseUnityPlugin
-{
-}
-```
-
-MogulManager only manages files. It does not currently validate Unity compatibility, DLL architecture, BepInEx metadata, API versions, or plugin startup errors.
-
-Place compiled plugin DLLs and their runtime assets inside the package and declare every required file in `Files`.
 
 ## Packaging and Distribution
 
@@ -265,24 +227,11 @@ To publish a mod:
 2. Place `mod.json` at the ZIP root.
 3. Add the DLL and every required asset to the archive.
 4. List the DLL, assets, and `mod.json` in `Files`.
-5. Use exact, stable names in `Dependencies` and `Conflicts`.
-6. ZIP the contents, not the containing `ExampleMod` folder itself.
+5. Use exact names (must match the `Name` property of other mods) for `Dependencies` and `Conflicts`.
+6. ZIP the contents, not any containing folder itself (mod.json must be at the root).
 7. Test the archive with MogulManager in a clean MineMogul installation.
 
-Do not place nested `mod.json` files without also designing a matching `Files` path. MogulManager reads only `mod.json` from the ZIP root for installation and compatibility checks.
-
-## Testing a Mod Package
-
-Test these cases before release:
-
-- Install the ZIP through MogulManager and confirm all files are present.
-- Launch MineMogul and verify the plugin loads.
-- Disable the mod through MogulManager and confirm it moves to `BepInEx\DisabledPlugins`.
-- Re-enable the mod and confirm it returns to `BepInEx\plugins`.
-- Test missing dependencies.
-- Test both directions of declared conflicts.
-- Test an archive with missing declared files.
-- Test a package with nested file paths.
+MogulManager reads only `mod.json` from the ZIP root for installation and compatibility checks.
 
 # Building from Source
 
@@ -309,36 +258,22 @@ The project targets:
 net9.0-windows
 ```
 
-and has `UseWindowsForms` enabled.
-
-The build packs `Examples\ExampleMod` into `Examples\ExampleMod.zip` after a successful build.
-
-## Configuration File
-
-At runtime, MogulManager reads and writes `appsettings.json`. Installed/Release builds use `%LOCALAPPDATA%\MogulManager\appsettings.json`, while Debug builds use the application's output directory. The installer places the application and its initial configuration file in `%LOCALAPPDATA%\MogulManager`, matching the Release configuration path.
-
-The selected MineMogul directory is stored under:
-
-```json
-{
-  "Appsettings": {
-    "gameDirectory": "C:\\Path\\To\\MineMogul"
-  }
-}
-```
-
-Keep valid JSON syntax and preserve Windows path escaping. MogulManager's configuration code writes this file when the game directory changes.
+The build packs `Examples\ExampleMod` into `Examples\ExampleMod.zip` and, unless `BuildInstaller=false` is passed, publishes the current Release build for `win-x86` before compiling the installer. Installer generation requires Inno Setup at `D:\Inno Setup 6\ISCC.exe` and uses the paths configured in `Installer\MogulManager_Installer_Script.iss`.
 
 # License and Credits
 
-MogulManager is licensed under the GNU General Public License v3.0. See `LICENSE.txt` for the complete license.
+- MogulManager is licensed under the GNU General Public License v3.0. See `LICENSE.txt` for the complete license.
 
-BepInEx is developed by the BepInEx Team. The pre-packaged BepInEx archive included with MogulManager is attributed to RBNebula on Nexusmods.
+- The pre-packaged BepInEx archive included with MogulManager is attributed to RBNebula on Nexusmods and merely distributed without further modification. See the mod here: https://www.nexusmods.com/minemogul/mods/71
 
-The "MM" Icon is property of MineMogul and its developers and is used here merely because of the matching initials. I do not claim ownership of the MineMogul icon or its assets.
+- BepInEx (here specifically Version 5.4.23.5) is developed by the BepInEx Team and is licensed under the GNU LGPL 2.1 and therefore merely distributed as part of another project (RBNebula's pre-packaged version). See the BepInEx license file under `ThirdPartyLicenses/BepInEx` for the complete license. The BepInEx Team is not affiliated with this project. Source code is available at: https://github.com/BepInEx/BepInEx
 
-The larger "MogulManager" Logo was created by me but inspired by and contains parts of the MineMogul logo and I do not claim ownership of the original MineMogul logo or its assets, merely my edited version.
+- BepInEx ConfigurationManager comes pre-packaged with RBNebula's BepInEx archive and is developed by the BepInEx Team. It is licensed under the GNU LGPL 3.0 and therefore merely distributed as part of another project (RBNebula's pre-packaged version). See the ConfigurationManager license file under `ThirdPartyLicenses/BepInEx/ConfigurationManager` for the complete license. The BepInEx Team is not affiliated with this project. Source code is available at: https://github.com/BepInEx/BepInEx.ConfigurationManager
+
+- The "MM" Icon is property of MineMogul and its developers and is used here merely because of the matching initials. I do not claim ownership of the MineMogul icon or its assets.
+
+- The larger "MogulManager" Logo was created by me but inspired by and contains parts of the MineMogul logo and I do not claim ownership of the original MineMogul logo or its assets, merely my edited version.
 
 # AI Disclaimer
 
-No AI-generated content was used in the creation of this project. All code and assets were created by me or their attributed owners.
+No Generative AI was used in the creation of this project. Existing assets and third-party components remain subject to their respective licenses and attributions.

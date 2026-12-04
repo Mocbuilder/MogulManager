@@ -142,88 +142,12 @@ namespace MogulManager.Models
             );
         }
 
-        public static async Task<(bool success, List<string> conflictingMods)> IsModCompatible(string modJsonPath, ServiceHandler serviceHandler)
+        public static List<Mod> GetDependentMods(Mod targetMod, ServiceHandler serviceHandler)
         {
-            try
-            {
-                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
-                // Check for conflicts with other installed mods
-                List<string> conflictingMods = new List<string>();
-                foreach (var installedMod in serviceHandler.Mods)
-                {
-                    if (newMod.Conflicts.Contains(installedMod.Name))
-                    {
-                        conflictingMods.Add(installedMod.Name);
-                    }
-
-                    if (installedMod.Conflicts.Contains(newMod.Name) && !conflictingMods.Contains(installedMod.Name))
-                    {
-                        conflictingMods.Add(installedMod.Name);
-                    }
-                }
-                if (conflictingMods.Count > 0)
-                {
-                    return (false, conflictingMods);
-                }
-
-                return (true, conflictingMods);
-            }
-            catch
-            {
-                return (false, new List<string>());
-            }
-        }
-
-        public static async Task<(bool success, List<string> conflictingMods)> DoesModHaveDependencies(string modJsonPath, ServiceHandler serviceHandler)
-        {
-            try
-            {
-                Mod newMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
-                List<string> missingDependencies = new List<string>();
-                foreach (string requiredMod in newMod.Dependencies)
-                {
-                    if (!serviceHandler.Mods.Any(m => m.Name == requiredMod))
-                    {
-                        missingDependencies.Add(requiredMod);
-                    }
-                }
-                if (missingDependencies.Count > 0)
-                {
-                    return (false, missingDependencies);
-                }
-
-                return (true, missingDependencies);
-            }
-            catch
-            {
-                return (false, new List<string>());
-            }
-        }
-
-        public static async Task<(bool success, List<string>? dependentMods)> IsModDependency(string modJsonPath, ServiceHandler serviceHandler)
-        {
-            try
-            {
-                Mod targetMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
-                List<string> subMods = new List<string>();
-                foreach (Mod subMod in serviceHandler.Mods)
-                {
-                    if (subMod.Dependencies.Contains(targetMod.Name))
-                    {
-                        subMods.Add(subMod.Name);
-                    }
-                }
-                if (subMods.Count > 0)
-                {
-                    return (true, subMods);
-                }
-
-                return (false, null);
-            }
-            catch
-            {
-                return (false, null);
-            }
+            return serviceHandler.Mods
+                .Where(mod => !mod.Name.Equals(targetMod.Name, StringComparison.OrdinalIgnoreCase)
+                    && mod.Dependencies.Contains(targetMod.Name, StringComparer.OrdinalIgnoreCase))
+                .ToList();
         }
 
         public static string GetModJsonPath(ServiceHandler serviceHandler, Mod mod)
@@ -233,38 +157,22 @@ namespace MogulManager.Models
                 throw new InvalidOperationException($"Mod '{mod.Name}' is not compliant, therefore no mod.json path can be determined.");
             }
 
-            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name, "mod.json");
-            string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins", mod.Name, "mod.json");
+            string enabledModJsonPath = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins", mod.Name, "mod.json");
+            string disabledModJsonPath = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins", mod.Name, "mod.json");
+            bool isEnabled = File.Exists(enabledModJsonPath);
+            bool isDisabled = File.Exists(disabledModJsonPath);
 
-            if (File.Exists(pluginsDirectory))
+            if (isEnabled && isDisabled)
             {
-                return pluginsDirectory;
+                throw new InvalidOperationException($"Mod '{mod.Name}' has manifests in both enabled and disabled directories.");
+            }
+            if (!isEnabled && !isDisabled)
+            {
+                throw new FileNotFoundException($"Could not find mod.json for '{mod.Name}' in either the enabled or disabled mod directory.");
             }
 
-            if (File.Exists(disabledPluginsDirectory))
-            {
-                return disabledPluginsDirectory;
-            }
-
-            throw new FileNotFoundException($"Could not find mod.json for '{mod.Name}' in either the enabled or disabled mod directory.");
+            return isEnabled ? enabledModJsonPath : disabledModJsonPath;
         }
 
-        public static async Task<bool> IsModInstalled(string modJsonPath, ServiceHandler serviceHandler)
-        {
-            try
-            {
-                Mod targetMod = await Mod.LoadFromJson(modJsonPath).ConfigureAwait(false);
-                if (serviceHandler.Mods.Any(m => m.Name == targetMod.Name))
-                {
-                    return true;
-                }
-
-                return false;
-            }
-            catch
-            {
-                return false;
-            }
-        }
     }
 }

@@ -50,17 +50,25 @@ namespace MogulManager.Forms.Popups
             else return true;
         }
 
-        private void button_select_Click(object sender, EventArgs e)
+        private async void button_select_Click(object sender, EventArgs e)
         {
             SelectedDirectory = textBox_selectedDirectory.Text;
             if (!ValidateSelectedPath())
             {
-                throw new Exception("Selected Path was not valid");
+                MessageBox.Show("The selected folder does not contain MineMogul.exe.", "Invalid Game Directory", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
-            _serviceHandler.GameDirectory = SelectedDirectory;
-            this.DialogResult = DialogResult.OK;
-            this.Close();
+            try
+            {
+                await _serviceHandler.SetGameDirectoryAsync(SelectedDirectory);
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not save the selected game directory: {ex.Message}", "Configuration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void button_folder_Click(object sender, EventArgs e)

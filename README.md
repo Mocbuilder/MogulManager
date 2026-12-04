@@ -1,6 +1,6 @@
 # MogulManager
 
-MogulManager is a desktop mod manager for MineMogul. It helps users install BepInEx, install, en- and disable and remove compliant mods from the game as well as manage Dependencies and Conflicts between mods.
+MogulManager is a desktop mod manager for MineMogul. It can install BepInEx, install, en- and disable and remove compliant mods from the game as well as manage Dependencies and Conflicts between mods.
 
 ## Contents
 
@@ -64,6 +64,8 @@ If the selected directory does not contain `BepInEx\plugins`, MogulManager asks 
 2. Starts `MineMogul.exe` in hidden mode so BepInEx can initialize.
 3. Attempts to close the MineMogul process after approximately 15 seconds.
 4. Returns the user to MogulManager after setup.
+
+This is done because BepInEx needs to run once to create its configuration files and folders.
 
 ## Using MogulManager
 

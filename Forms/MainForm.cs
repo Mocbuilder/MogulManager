@@ -211,7 +211,11 @@ namespace MogulManager
                     MessageBox.Show($"Mod '{mod.Name}' is not compliant and cannot be deleted.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                var resultDependencies = await MogulManager.Models.Mod.IsModDependency(MogulManager.Models.Mod.GetModJsonPath(_serviceHandler, mod).ToString(), _serviceHandler);
+                (bool success, List<string>? dependentMods) resultDependencies = await MogulManager.Models.Mod.IsModDependency(MogulManager.Models.Mod.GetModJsonPath(_serviceHandler, mod).ToString(), _serviceHandler);
+                if(resultDependencies.dependentMods == null)
+                {
+                    continue;
+                }
                 if (resultDependencies.success)
                 {
                     modsWithDependencies.Add(mod, resultDependencies.dependentMods);

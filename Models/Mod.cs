@@ -168,7 +168,7 @@ namespace MogulManager.Models
 
                 return (true, conflictingMods);
             }
-            catch (Exception ex)
+            catch
             {
                 return (false, new List<string>());
             }

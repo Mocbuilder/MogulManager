@@ -31,7 +31,7 @@ MogulManager is built with C#, .NET 9, and Windows Forms.
 ## Install MogulManager
 
 1. Download the latest release from the Github release page.
-2. Run the installer and follow the prompts. The default installation path is `C:\Program Files\MogulManager`.
+2. Run the installer and follow the prompts. The default installation path is `%LOCALAPPDATA%\MogulManager`.
 3. Launch MogulManager from the Start menu or desktop shortcut.
 
 ## First-Time Setup

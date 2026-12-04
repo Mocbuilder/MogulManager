@@ -43,7 +43,7 @@
             button_switchGameDirectory = new MogulManager.Forms.Controls.IconButton();
             button_installMod = new MogulManager.Forms.Controls.IconButton();
             dataGridViewMods = new DataGridView();
-            Select = new DataGridViewCheckBoxColumn();
+            SelectColumn = new DataGridViewCheckBoxColumn();
             Status = new DataGridViewTextBoxColumn();
             Mod = new DataGridViewTextBoxColumn();
             openFileDialog1 = new OpenFileDialog();
@@ -262,7 +262,7 @@
             dataGridViewMods.BackgroundColor = SystemColors.ControlDarkDark;
             dataGridViewMods.BorderStyle = BorderStyle.None;
             dataGridViewMods.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewMods.Columns.AddRange(new DataGridViewColumn[] { Select, Status, Mod });
+            dataGridViewMods.Columns.AddRange(new DataGridViewColumn[] { SelectColumn, Status, Mod });
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = SystemColors.WindowFrame;
             dataGridViewCellStyle1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -279,8 +279,8 @@
             // 
             // Select
             // 
-            Select.HeaderText = "Select";
-            Select.Name = "Select";
+            SelectColumn.HeaderText = "Select";
+            SelectColumn.Name = "Select";
             // 
             // Status
             // 
@@ -330,7 +330,7 @@
         private Panel panel_corner;
         private Panel panel_sidebar;
         private DataGridView dataGridViewMods;
-        private DataGridViewCheckBoxColumn Select;
+        private DataGridViewCheckBoxColumn SelectColumn;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn Mod;
         private Forms.Controls.IconButton button_installMod;

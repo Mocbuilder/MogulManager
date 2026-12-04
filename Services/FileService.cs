@@ -56,12 +56,15 @@ namespace MogulManager.Services
             var assembly = Assembly.GetExecutingAssembly();
             var resourceName = "MogulManager.bepinex.zip";
 
-            using (Stream stream = assembly.GetManifestResourceStream(resourceName))
-            using (StreamReader reader = new StreamReader(stream))
+            using (Stream stream = assembly.GetManifestResourceStream(resourceName) ?? throw new Exception("Failed to load embedded resource."))
             {
-                ZipArchive zip = new ZipArchive(stream);
-                zip.ExtractToDirectory(gameDirectory, true);
+                using (StreamReader reader = new StreamReader(stream))
+                {
+                    ZipArchive zip = new ZipArchive(stream);
+                    zip.ExtractToDirectory(gameDirectory, true);
+                }
             }
+
 
             MessageBox.Show("To complete the BepInEx installation, MineMogul has to be started once. As soon as it comes to the Main Menu you can close it and open MogulManager again.", "BepInEx Installation", MessageBoxButtons.OK, MessageBoxIcon.Information);
             ProcessStartInfo startInfo = new ProcessStartInfo
@@ -122,10 +125,10 @@ namespace MogulManager.Services
 
         public static async Task<bool> DisableMod(ServiceHandler serviceHandler, Mod mod)
         {   
-            (bool success, List<string> dependentMods) dependencyResult = await Mod.IsModDependency(Mod.GetModJsonPath(serviceHandler, mod), serviceHandler);
-            if (!dependencyResult.success)
+            (bool success, List<string>? dependentMods) dependencyResult = await Mod.IsModDependency(Mod.GetModJsonPath(serviceHandler, mod), serviceHandler);
+            if (dependencyResult.success || dependencyResult.dependentMods == null)
             {
-                string message = $"There are mods that depend on {mod.Name}. If you proceed, these mods will also be disabled: {string.Join(",\n", dependencyResult.dependentMods)}";
+                string message = $"There are mods that depend on {mod.Name}. If you proceed, these mods will also be disabled: {string.Join(",\n", dependencyResult.dependentMods ?? new List<string>() { "There was an Error with identifying the dependencies."})}";
                 DialogResult result = MessageBox.Show(message, "Cannot Disable Mod", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
                 if(result != DialogResult.OK)
                 {
@@ -133,11 +136,30 @@ namespace MogulManager.Services
                 }
             }
             
+            foreach (string dependentModName in dependencyResult.dependentMods ?? new List<string>())
+            {
+                Mod? dependentMod = serviceHandler.Mods.FirstOrDefault(m => m.Name.Equals(dependentModName, StringComparison.OrdinalIgnoreCase));
+                if (dependentMod != null)
+                {
+                    await DisableMod(serviceHandler, dependentMod);
+                }
+            }
+
             string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
 
             string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
+
+            string modJsonRelative = mod.Files
+                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
+                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
+
+            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            string sourceModJsonPath = Path.Combine(specificPluginsDirectory, normalizedModJsonRelative);
+            JsonObject node = JsonNode.Parse(await File.ReadAllTextAsync(sourceModJsonPath)) as JsonObject
+                ?? throw new JsonException("The mod manifest must contain a JSON object.");
+            node[nameof(Mod.IsEnabled)] = false;
 
             Directory.CreateDirectory(specificDisabledPluginDirectory);
 
@@ -157,28 +179,8 @@ namespace MogulManager.Services
                 DeleteEmptyParentDirectories(Path.GetDirectoryName(sourceFile), stopAtDirectory: pluginsDirectory);
             }
 
-            string modJsonRelative = mod.Files
-                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
-                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
-
-            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-            string modJsonPath = Path.Combine(specificDisabledPluginDirectory, normalizedModJsonRelative);
-
-            JsonNode node;
-
-            try
-            {
-                string json = File.Exists(modJsonPath) ? File.ReadAllText(modJsonPath) : "{}";
-                node = JsonNode.Parse(json) ?? new JsonObject();
-            }
-            catch (JsonException)
-            {
-                node = new JsonObject();
-            }
-
-            node[nameof(Mod.IsEnabled)] = false;
-
-            File.WriteAllText(modJsonPath, node.ToJsonString(_jsonWriteOptions));
+            string disabledModJsonPath = Path.Combine(specificDisabledPluginDirectory, normalizedModJsonRelative);
+            File.WriteAllText(disabledModJsonPath, node.ToJsonString(_jsonWriteOptions));
 
             mod.IsEnabled = false;
 
@@ -192,6 +194,16 @@ namespace MogulManager.Services
 
             string specificPluginsDirectory = Path.Combine(pluginsDirectory, mod.Name);
             string specificDisabledPluginDirectory = Path.Combine(disabledPluginsDirectory, mod.Name);
+
+            string modJsonRelative = mod.Files
+                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
+                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
+
+            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            string sourceModJsonPath = Path.Combine(specificDisabledPluginDirectory, normalizedModJsonRelative);
+            JsonObject node = JsonNode.Parse(await File.ReadAllTextAsync(sourceModJsonPath)) as JsonObject
+                ?? throw new JsonException("The mod manifest must contain a JSON object.");
+            node[nameof(Mod.IsEnabled)] = true;
 
             foreach (string relativePath in mod.Files)
             {
@@ -209,28 +221,8 @@ namespace MogulManager.Services
                 DeleteEmptyParentDirectories(Path.GetDirectoryName(sourceFile), stopAtDirectory: disabledPluginsDirectory);
             }
 
-            string modJsonRelative = mod.Files
-                .FirstOrDefault(f => Path.GetFileName(f).Equals("mod.json", StringComparison.OrdinalIgnoreCase))
-                ?? throw new FileNotFoundException("mod.json not found in mod.Files");
-
-            string normalizedModJsonRelative = modJsonRelative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-            string modJsonPath = Path.Combine(specificPluginsDirectory, normalizedModJsonRelative);
-
-            JsonNode node;
-
-            try
-            {
-                string json = File.Exists(modJsonPath) ? File.ReadAllText(modJsonPath) : "{}";
-                node = JsonNode.Parse(json) ?? new JsonObject();
-            }
-            catch (JsonException)
-            {
-                node = new JsonObject();
-            }
-
-            node[nameof(Mod.IsEnabled)] = true;
-
-            File.WriteAllText(modJsonPath, node.ToJsonString(_jsonWriteOptions));
+            string enabledModJsonPath = Path.Combine(specificPluginsDirectory, normalizedModJsonRelative);
+            File.WriteAllText(enabledModJsonPath, node.ToJsonString(_jsonWriteOptions));
 
             mod.IsEnabled = true;
         }

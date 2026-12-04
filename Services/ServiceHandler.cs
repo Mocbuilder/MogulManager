@@ -28,7 +28,7 @@ namespace MogulManager.Services
                 return;
 
             field = value;
-            ConfigurationService.SaveConfiguration(this);
+            ConfigurationService.SaveConfiguration(this).ConfigureAwait(false);
         }
 
         public ServiceHandler() 

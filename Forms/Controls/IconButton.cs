@@ -80,7 +80,7 @@ namespace MogulManager.Forms.Controls
 
         [Category("Appearance")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-        public Image Icon
+        public Image? Icon
         {
             get => pictureBox.Image;
             set

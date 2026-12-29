@@ -122,7 +122,31 @@ namespace MogulManager.Services
                 mods.Add(mod);
             }
 
-            return mods;
+            //Also get mods who's DLLs are directly in the plugins folder
+            string[] dllFiles = Directory.GetFiles(pluginsDirectory, "*.dll", SearchOption.TopDirectoryOnly);
+            foreach (string dllFile in dllFiles)
+            {
+                string dllFileName = Path.GetFileName(dllFile).Split('.')[0];
+                if (!modNames.Contains(dllFileName))
+                {
+                    Mod mod = new()
+                    {
+                        Name = dllFileName,
+                        Version = "Unknown",
+                        Author = "Unknown",
+                        Description = "No mod.json found.",
+                        IsEnabled = true,
+                        IsCompliant = false,
+                        Files = new List<string> { dllFileName },
+                        Dependencies = new List<string>(),
+                        Conflicts = new List<string>()
+                    };
+                    mods.Add(mod);
+                    modNames.Add(mod.Name);
+                }
+            }
+
+                return mods;
         }
 
         public static async Task<bool> DisableMod(ServiceHandler serviceHandler, Mod mod)
@@ -192,6 +216,12 @@ namespace MogulManager.Services
 
         private static async Task MoveModFilesAsync(ServiceHandler serviceHandler, Mod mod, bool enable)
         {
+            if(!mod.IsCompliant)
+            {
+                //await MoveUncompliantModFilesAsync(serviceHandler, mod, true);
+                return;
+            }
+
             string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
             string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
             string sourceBaseDirectory = enable ? disabledPluginsDirectory : pluginsDirectory;
@@ -306,6 +336,27 @@ namespace MogulManager.Services
 
             mod.IsEnabled = enable;
         }
+
+        /*
+        public static async Task MoveUncompliantModFilesAsync(ServiceHandler serviceHandler, Mod mod, bool enable)
+        {
+            string pluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "plugins");
+            string disabledPluginsDirectory = Path.Combine(serviceHandler.GameDirectory, "BepInEx", "DisabledPlugins");
+            string sourceBaseDirectory = enable ? disabledPluginsDirectory : pluginsDirectory;
+            string destinationBaseDirectory = enable ? pluginsDirectory : disabledPluginsDirectory;
+            string sourceModDirectory = Path.Combine(sourceBaseDirectory, mod.Name);
+            string destinationModDirectory = Path.Combine(destinationBaseDirectory, mod.Name);
+            if (!Directory.Exists(sourceModDirectory))
+            {
+                throw new DirectoryNotFoundException($"The source directory '{sourceModDirectory}' does not exist.");
+            }
+            if (Directory.Exists(destinationModDirectory))
+            {
+                throw new IOException($"Cannot move mod '{mod.Name}' because its destination folder already exists.");
+            }
+            Directory.Move(sourceModDirectory, destinationModDirectory);
+        }
+        */
 
         public static List<string> DecodeRelativePaths(List<string> Files, string pluginsDirectory)
         {

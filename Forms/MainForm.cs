@@ -124,6 +124,7 @@ namespace MogulManager
                 if (mod == null)
                     return;
 
+                /* Comment out for now, to allow disabling non-compliant mods
                 if (!mod.IsCompliant)
                 {
                     MessageBox.Show($"The mod '{mod.Name}' is not compliant and cannot be disabled.", "Mod Compliance Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -132,6 +133,7 @@ namespace MogulManager
                     dataGridViewMods.CellValueChanged += dataGridViewMods_CellValueChanged;
                     return;
                 }
+                */
 
                 try
                 {
